@@ -95,6 +95,8 @@
   .stat.amarelo { color:var(--yellow); font-size:19px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .stat.vermelho { color:var(--red); }
   .label { color:var(--muted); font-size:12px; margin-top:3px; }
+  .tag-geral { display:inline-block; margin-left:4px; padding:0 5px; border-radius:6px; font-size:10px; background:rgba(255,255,255,.08); color:var(--muted); }
+  .nota-filtro-site { flex-basis:100%; font-size:12px; color:var(--muted); }
 
   .filtros { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:20px; background:var(--panel); border:1px solid var(--panel-border); border-radius:var(--radius); padding:14px 16px; }
   .campo { display:flex; flex-direction:column; gap:4px; min-width:150px; }
@@ -417,6 +419,31 @@
     </div>
 
     <div class="pagina" id="pagina-site">
+      <div class="filtros" id="filtrosSite">
+        <div class="campo">
+          <label for="siteFiltroPeriodo">Período</label>
+          <select id="siteFiltroPeriodo">
+            <option value="tudo">Tudo</option>
+            <option value="hoje">Hoje</option>
+            <option value="ontem">Ontem</option>
+            <option value="7d">Últimos 7 dias</option>
+            <option value="30d">Últimos 30 dias</option>
+            <option value="mes">Este mês</option>
+            <option value="mesPassado">Mês passado</option>
+            <option value="custom">Personalizado</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="siteFiltroDe">Data de</label>
+          <input type="date" id="siteFiltroDe">
+        </div>
+        <div class="campo">
+          <label for="siteFiltroAte">Data até</label>
+          <input type="date" id="siteFiltroAte">
+        </div>
+        <button class="btn secundario" id="siteBtnLimpar">Limpar filtro</button>
+        <div class="nota-filtro-site" id="notaFiltroSite"></div>
+      </div>
       <div class="grid" id="statsSite"></div>
 
       <div class="secao-card">
@@ -1160,23 +1187,130 @@ function fmtPctSite(n, base) {
   return base ? Math.round((n / base) * 100) + "%" : "0%";
 }
 
+// ---------- Filtro de período da aba Leads Aprovados - UBR (14/10) ----------
+// Filtra pelos dados por dia que o getStatsSite() já devolve:
+//  - porDiaStatus (data da simulação) -> recebidos/aprovados/recusados/erro
+//  - porDiaAbordados (data da abordagem) -> abordados
+// Interação/interesse/match/ticket só são filtráveis se o backend mandar
+// também porDiaInteracao, porDiaComInteresse, porDiaSemInteresse, porDiaMatch,
+// porDiaSemMatch e porDiaTicket ({soma, qtd}). Enquanto não vierem, esses
+// números mostram o total geral com a etiqueta "total geral".
+const SITE_FILTRO = { de: "", ate: "" };
+
+function isoLocal(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function filtroSiteAtivo() { return !!(SITE_FILTRO.de || SITE_FILTRO.ate); }
+
+function diaNoFiltroSite(dia) {
+  const d = String(dia).slice(0, 10);
+  if (SITE_FILTRO.de && d < SITE_FILTRO.de) return false;
+  if (SITE_FILTRO.ate && d > SITE_FILTRO.ate) return false;
+  return true;
+}
+
+function filtrarDiasSite(obj) {
+  const out = {};
+  Object.keys(obj || {}).forEach(d => { if (diaNoFiltroSite(d)) out[d] = obj[d]; });
+  return out;
+}
+
+// Soma um campo "porDia..." dentro do período; se o backend não mandou o campo,
+// devolve o total geral e marca como não filtrado.
+function somaSite(porDia, totalGeral) {
+  if (!filtroSiteAtivo()) return { v: totalGeral || 0, geral: false };
+  if (!porDia) return { v: totalGeral || 0, geral: true };
+  let soma = 0;
+  Object.keys(porDia).forEach(d => { if (diaNoFiltroSite(d)) soma += Number(porDia[d]) || 0; });
+  return { v: soma, geral: false };
+}
+
+function aplicarPresetSite(preset) {
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const menosDias = n => { const d = new Date(hoje); d.setDate(d.getDate() - n); return d; };
+  let de = "", ate = "";
+  if (preset === "hoje") { de = ate = isoLocal(hoje); }
+  else if (preset === "ontem") { de = ate = isoLocal(menosDias(1)); }
+  else if (preset === "7d") { de = isoLocal(menosDias(6)); ate = isoLocal(hoje); }
+  else if (preset === "30d") { de = isoLocal(menosDias(29)); ate = isoLocal(hoje); }
+  else if (preset === "mes") { de = isoLocal(new Date(hoje.getFullYear(), hoje.getMonth(), 1)); ate = isoLocal(hoje); }
+  else if (preset === "mesPassado") {
+    de = isoLocal(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1));
+    ate = isoLocal(new Date(hoje.getFullYear(), hoje.getMonth(), 0));
+  } else if (preset === "custom") { return; }
+  SITE_FILTRO.de = de; SITE_FILTRO.ate = ate;
+  document.getElementById("siteFiltroDe").value = de;
+  document.getElementById("siteFiltroAte").value = ate;
+  renderSite();
+}
+
+function iniciarFiltrosSite() {
+  const sel = document.getElementById("siteFiltroPeriodo");
+  if (!sel) return;
+  sel.addEventListener("change", () => aplicarPresetSite(sel.value));
+  ["siteFiltroDe", "siteFiltroAte"].forEach(id => {
+    document.getElementById(id).addEventListener("change", () => {
+      SITE_FILTRO.de = document.getElementById("siteFiltroDe").value;
+      SITE_FILTRO.ate = document.getElementById("siteFiltroAte").value;
+      sel.value = filtroSiteAtivo() ? "custom" : "tudo";
+      renderSite();
+    });
+  });
+  document.getElementById("siteBtnLimpar").addEventListener("click", () => { sel.value = "tudo"; aplicarPresetSite("tudo"); });
+}
+
+function fmtDataBr(iso) { return iso ? iso.split("-").reverse().join("/") : ""; }
+
 function renderSite() {
   const statsSiteEl = document.getElementById("statsSite");
   if (!statsSiteEl) return; // página ainda não existe nesta versão do HTML
 
   const s = SITE_STATS || {};
-  const porStatus = s.porStatus || { approved: 0, reproved: 0, error: 0 };
-  const total = s.totalSimulacoes || 0;
+  const porDiaStatus = filtroSiteAtivo() ? filtrarDiasSite(s.porDiaStatus) : (s.porDiaStatus || {});
+  const porDiaAbordados = filtroSiteAtivo() ? filtrarDiasSite(s.porDiaAbordados) : (s.porDiaAbordados || {});
+
+  let porStatus = s.porStatus || { approved: 0, reproved: 0, error: 0 };
+  let total = s.totalSimulacoes || 0;
+  if (filtroSiteAtivo()) {
+    porStatus = { approved: 0, reproved: 0, error: 0 };
+    Object.values(porDiaStatus).forEach(v => {
+      porStatus.approved += (v || {}).approved || 0;
+      porStatus.reproved += (v || {}).reproved || 0;
+      porStatus.error += (v || {}).error || 0;
+    });
+    total = porStatus.approved + porStatus.reproved + porStatus.error;
+  }
   const aprovados = porStatus.approved || 0;
   const recusados = porStatus.reproved || 0;
   const erros = porStatus.error || 0;
-  const abordados = s.abordados || 0;
-  const comInteracao = s.comInteracao || 0;
-  const comInteresse = s.comInteresse || 0;
-  const semInteresse = s.semInteresse || 0;
-  const matchRealizado = s.matchRealizado || 0;
-  const semMatch = s.semMatch || 0;
-  const ticketMedio = s.ticketMedioAprovados || 0;
+  const abordados = somaSite(s.porDiaAbordados, s.abordados).v;
+  const rInteracao = somaSite(s.porDiaInteracao, s.comInteracao);
+  const rInteresse = somaSite(s.porDiaComInteresse, s.comInteresse);
+  const rSemInteresse = somaSite(s.porDiaSemInteresse, s.semInteresse);
+  const rMatch = somaSite(s.porDiaMatch, s.matchRealizado);
+  const rSemMatch = somaSite(s.porDiaSemMatch, s.semMatch);
+  const comInteracao = rInteracao.v, comInteresse = rInteresse.v, semInteresse = rSemInteresse.v;
+  const matchRealizado = rMatch.v, semMatch = rSemMatch.v;
+  let ticketMedio = s.ticketMedioAprovados || 0, ticketGeral = false;
+  if (filtroSiteAtivo()) {
+    if (s.porDiaTicket) {
+      let soma = 0, qtd = 0;
+      Object.keys(s.porDiaTicket).forEach(d => { if (diaNoFiltroSite(d)) { soma += Number((s.porDiaTicket[d] || {}).soma) || 0; qtd += Number((s.porDiaTicket[d] || {}).qtd) || 0; } });
+      ticketMedio = qtd ? soma / qtd : 0;
+    } else ticketGeral = true;
+  }
+  const tag = r => (r && r.geral) ? ' <span class="tag-geral" title="O backend ainda não manda esse número por dia">total geral</span>' : "";
+
+  const nota = document.getElementById("notaFiltroSite");
+  if (nota) {
+    if (!filtroSiteAtivo()) nota.textContent = "Mostrando todo o período.";
+    else {
+      const algumGeral = [rInteracao, rInteresse, rSemInteresse, rMatch, rSemMatch].some(r => r.geral) || ticketGeral;
+      nota.innerHTML = `Período: <b>${SITE_FILTRO.de ? fmtDataBr(SITE_FILTRO.de) : "início"}</b> até <b>${SITE_FILTRO.ate ? fmtDataBr(SITE_FILTRO.ate) : "hoje"}</b>. Recebidos/aprovados/recusados/erro pela data da simulação; abordados pela data da abordagem.` +
+        (algumGeral ? ' Números marcados com <span class="tag-geral">total geral</span> ainda não respeitam o filtro.' : "");
+    }
+  }
 
   statsSiteEl.innerHTML = `
     <div class="card"><div class="stat">${total}</div><div class="label">Clientes recebidos (simularam no site)</div></div>
@@ -1184,21 +1318,20 @@ function renderSite() {
     <div class="card"><div class="stat vermelho">${recusados}</div><div class="label">Recusados (${fmtPctSite(recusados, total)})</div></div>
     <div class="card"><div class="stat">${erros}</div><div class="label">Erro (${fmtPctSite(erros, total)})</div></div>
     <div class="card"><div class="stat">${abordados}</div><div class="label">Abordados (${fmtPctSite(abordados, aprovados)} dos aprovados)</div></div>
-    <div class="card"><div class="stat">${comInteracao}</div><div class="label">Com interação (${fmtPctSite(comInteracao, abordados)} dos abordados)</div></div>
-    <div class="card"><div class="stat verde">${matchRealizado}</div><div class="label">Direcionados para loja (match)</div></div>
-    <div class="card"><div class="stat amarelo">R$ ${formatarMoeda(ticketMedio)}</div><div class="label">Ticket médio de aprovados</div></div>
+    <div class="card"><div class="stat">${comInteracao}</div><div class="label">Com interação${rInteracao.geral ? "" : ` (${fmtPctSite(comInteracao, abordados)} dos abordados)`}${tag(rInteracao)}</div></div>
+    <div class="card"><div class="stat verde">${matchRealizado}</div><div class="label">Direcionados para loja (match)${tag(rMatch)}</div></div>
+    <div class="card"><div class="stat amarelo">R$ ${formatarMoeda(ticketMedio)}</div><div class="label">Ticket médio de aprovados${tag({ geral: ticketGeral })}</div></div>
   `;
 
   const narrativa = document.getElementById("narrativaSite");
   if (narrativa) {
     narrativa.innerHTML =
-      `<b>${total}</b> clientes simularam crédito no site. Desse total, <b>${fmtPctSite(aprovados, total)}</b> foram pré-aprovados (${aprovados}), <b>${fmtPctSite(recusados, total)}</b> recusados (${recusados}) e <b>${fmtPctSite(erros, total)}</b> deram erro (${erros}).<br>` +
-      `Dos pré-aprovados, abordamos <b>${abordados}</b> (${fmtPctSite(abordados, aprovados)}). Do total de aprovados que mandamos mensagem, <b>${comInteracao}</b> interagiram (${fmtPctSite(comInteracao, abordados)}).<br>` +
-      `Das interações, <b>${comInteresse}</b> tiveram interesse e <b>${semInteresse}</b> não tiveram interesse. Dos com interesse, fizemos match em <b>${matchRealizado}</b> e ficamos sem match em <b>${semMatch}</b>.`;
+      `${filtroSiteAtivo() ? "No período, " : ""}<b>${total}</b> clientes simularam crédito no site. Desse total, <b>${fmtPctSite(aprovados, total)}</b> foram pré-aprovados (${aprovados}), <b>${fmtPctSite(recusados, total)}</b> recusados (${recusados}) e <b>${fmtPctSite(erros, total)}</b> deram erro (${erros}).<br>` +
+      `Dos pré-aprovados, abordamos <b>${abordados}</b> (${fmtPctSite(abordados, aprovados)}). ${rInteracao.geral ? "" : `Do total de aprovados que mandamos mensagem, <b>${comInteracao}</b> interagiram (${fmtPctSite(comInteracao, abordados)}).`}<br>` +
+      `${rInteresse.geral ? '<span class="tag-geral">total geral</span> ' : ""}Das interações, <b>${comInteresse}</b> tiveram interesse e <b>${semInteresse}</b> não tiveram interesse. Dos com interesse, fizemos match em <b>${matchRealizado}</b> e ficamos sem match em <b>${semMatch}</b>.`;
   }
 
   // Clientes por dia, por status da simulação (aprovado/recusado/erro empilhados)
-  const porDiaStatus = s.porDiaStatus || {};
   const diasStatusOrdenados = Object.keys(porDiaStatus).sort();
   destruirChart("siteDia");
   const chartSiteDiaEl = document.getElementById("chartSiteDia");
@@ -1238,7 +1371,6 @@ function renderSite() {
   }
 
   // Abordados por dia
-  const porDiaAbordados = s.porDiaAbordados || {};
   const diasAbordadosOrdenados = Object.keys(porDiaAbordados).sort();
   destruirChart("siteAbordadosDia");
   const chartSiteAbordadosDiaEl = document.getElementById("chartSiteAbordadosDia");
@@ -2132,6 +2264,7 @@ configurarMapaHome();
 configurarMapa();
 setInterval(atualizarTicker, 30000);
 setInterval(carregar, 5 * 60 * 1000);
+iniciarFiltrosSite();
 carregar();
 </script>
 </body>
