@@ -145,6 +145,19 @@
   .feedback-refresh.sucesso { color:var(--green); }
   .feedback-refresh.erro { color:var(--red); }
   .feedback-refresh.processando { color:var(--blue); }
+  .progresso-massa { display:none; margin-top:12px; }
+  .progresso-massa.ativo { display:block; }
+  .progresso-massa .trilho { position:relative; height:14px; border-radius:7px; background:rgba(255,255,255,0.08); overflow:hidden; }
+  .progresso-massa .barra { height:100%; width:0%; border-radius:7px; background:#ff9f1c; transition:width .4s ease; }
+  .progresso-massa.indeterminado .barra { width:35% !important; animation:progressoMassaVai 1.2s ease-in-out infinite; }
+  @keyframes progressoMassaVai { 0% { margin-left:-35%; } 100% { margin-left:100%; } }
+  .progresso-massa.concluido .barra { background:var(--green); }
+  .progresso-massa.falhou .barra { background:var(--red); }
+  .progresso-massa .linha-topo { display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; color:var(--text); }
+  .progresso-massa .linha-topo strong { font-size:13px; }
+  .progresso-massa .contadores { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; margin-top:6px; color:var(--muted); }
+  .progresso-massa .contadores b { color:var(--text); }
+  .btn.massa:disabled { opacity:.5; cursor:not-allowed; }
   .feedback-refresh ul { margin:6px 0 0; padding-left:18px; max-height:160px; overflow-y:auto; }
 
   .funil-tabela-wrap { overflow-x:auto; background:var(--panel); border:1px solid var(--panel-border); border-radius:var(--radius); }
@@ -545,9 +558,19 @@
               <input type="date" id="massaDataAte">
             </div>
           </div>
-          <button class="btn massa" onclick="executarRefreshMatchEmMassa()" style="width:100%;">
+          <button id="btnRematchMassa" class="btn massa" onclick="executarRefreshMatchEmMassa()" style="width:100%;">
             ⚡ Rematch em Massa
           </button>
+        </div>
+        <div id="progressoMassa" class="progresso-massa" aria-live="polite">
+          <div class="linha-topo"><span class="etapa">Preparando...</span><strong class="pct"></strong></div>
+          <div class="trilho" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="barra"></div></div>
+          <div class="contadores">
+            <span>Processados: <b class="c-proc">0</b> de <b class="c-total">?</b></span>
+            <span>✅ Com novo match: <b class="c-ok">0</b></span>
+            <span>⏳ Sem candidato: <b class="c-sem">0</b></span>
+            <span>Lote: <b class="c-lote">0</b></span>
+          </div>
         </div>
         <div id="feedbackRefresh" class="feedback-refresh"></div>
       </div>
@@ -575,9 +598,19 @@
             <strong>Rematch Ativos em Massa:</strong> reprocessa TODOS os CPFs presos em
             aprovado_sem_match de uma vez.
           </div>
-          <button class="btn massa" onclick="executarRefreshMatchAtivoEmMassa()" style="width:100%;">
+          <button id="btnRematchAtivoMassa" class="btn massa" onclick="executarRefreshMatchAtivoEmMassa()" style="width:100%;">
             ⚡ Rematch Ativos em Massa
           </button>
+        </div>
+        <div id="progressoMassaAtivo" class="progresso-massa" aria-live="polite">
+          <div class="linha-topo"><span class="etapa">Preparando...</span><strong class="pct"></strong></div>
+          <div class="trilho" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="barra"></div></div>
+          <div class="contadores">
+            <span>Processados: <b class="c-proc">0</b> de <b class="c-total">?</b></span>
+            <span>✅ Com novo match: <b class="c-ok">0</b></span>
+            <span>⏳ Sem candidato: <b class="c-sem">0</b></span>
+            <span>Lote: <b class="c-lote">0</b></span>
+          </div>
         </div>
         <div id="feedbackRefreshAtivo" class="feedback-refresh"></div>
       </div>
@@ -2018,6 +2051,62 @@ async function executarRefreshMatch() {
 // avança) até 3 vezes com um pequeno intervalo antes de desistir -- um token
 // realmente errado continua falhando nas 3 tentativas e o erro final
 // aparece do mesmo jeito; um soluço passageiro se resolve sozinho.
+// Barra de progresso dos Rematches em Massa (08/12/2026). O total é estimado
+// a cada lote: já processados + "restantes" que o backend devolve.
+function progressoMassa(idPainel, idBotao) {
+  const painel = document.getElementById(idPainel);
+  const botao = document.getElementById(idBotao);
+  const q = (sel) => painel.querySelector(sel);
+  const pintar = (pct) => {
+    q(".barra").style.width = pct + "%";
+    q(".pct").textContent = pct + "%";
+    q(".trilho").setAttribute("aria-valuenow", String(pct));
+  };
+  return {
+    iniciar(texto) {
+      painel.className = "progresso-massa ativo indeterminado";
+      q(".etapa").textContent = texto || "Preparando...";
+      q(".pct").textContent = "";
+      ["c-proc", "c-ok", "c-sem", "c-lote"].forEach((c) => { q("." + c).textContent = "0"; });
+      q(".c-total").textContent = "?";
+      if (botao) botao.disabled = true;
+    },
+    atualizar(lote, sucesso, semMatch, restantes) {
+      const processados = sucesso + semMatch;
+      const total = processados + Math.max(0, restantes);
+      const pct = total > 0 ? Math.min(99, Math.floor((processados / total) * 100)) : 0;
+      painel.className = "progresso-massa ativo";
+      q(".etapa").textContent = `${lote} lote(s) concluído(s), continuando...`;
+      q(".c-proc").textContent = processados;
+      q(".c-total").textContent = total > 0 ? `~${total}` : "?";
+      q(".c-ok").textContent = sucesso;
+      q(".c-sem").textContent = semMatch;
+      q(".c-lote").textContent = lote;
+      pintar(pct);
+    },
+    concluir(lote, sucesso, semMatch) {
+      painel.className = "progresso-massa ativo concluido";
+      q(".etapa").textContent = sucesso + semMatch > 0 ? "Concluído" : "Concluído: nenhum lead elegível no período";
+      q(".c-proc").textContent = sucesso + semMatch;
+      q(".c-total").textContent = sucesso + semMatch;
+      q(".c-ok").textContent = sucesso;
+      q(".c-sem").textContent = semMatch;
+      q(".c-lote").textContent = lote;
+      pintar(100);
+      if (botao) botao.disabled = false;
+    },
+    falhar() {
+      painel.className = "progresso-massa ativo falhou";
+      q(".etapa").textContent = "Parou com erro (veja a mensagem abaixo)";
+      if (botao) botao.disabled = false;
+    },
+    esconder() {
+      painel.className = "progresso-massa";
+      if (botao) botao.disabled = false;
+    },
+  };
+}
+
 async function chamarLoteMassaComRetry(url, maxTentativas) {
   let ultimaResposta = null;
   for (let tentativa = 1; tentativa <= maxTentativas; tentativa++) {
@@ -2115,6 +2204,8 @@ async function executarRefreshMatchEmMassa() {
   const rotuloPlataforma = plataforma === "UBR" ? "USADOSBR" : plataforma === "MOTO" ? "MOTO.COM.BR" : "USADOSBR + MOTO.COM.BR";
   feedback.innerHTML = `⏳ Reprocessando leads travados (${rotuloPlataforma}, ano ±${rangeAno}, ${rotuloPeriodo})...`;
   feedback.className = "feedback-refresh processando";
+  const barra = progressoMassa("progressoMassa", "btnRematchMassa");
+  barra.iniciar("Buscando leads elegíveis...");
 
   // O backend processa em lotes (pra não estourar o tempo máximo de execução
   // do Apps Script agora que o estoque é o real, com muito mais linhas) e
@@ -2143,6 +2234,7 @@ async function executarRefreshMatchEmMassa() {
       if (!data.sucesso) {
         feedback.innerHTML = `❌ ${data.erro}` + (lotes > 1 ? ` (depois de ${lotes - 1} lote(s) processado(s) com sucesso)` : "");
         feedback.className = "feedback-refresh erro";
+        barra.falhar();
         setTimeout(carregar, 2000);
         return;
       }
@@ -2152,6 +2244,7 @@ async function executarRefreshMatchEmMassa() {
       todosDetalhes.push(...(data.resultados || []));
 
       const restantes = data.restantes || 0;
+      barra.atualizar(lotes, totalSucesso, totalSemMatch, restantes);
       if (restantes > 0) {
         offset = data.proximoOffset || 0;
         feedback.innerHTML = `⏳ Processados ${totalSucesso + totalSemMatch} até agora (${rotuloPlataforma}, ano ±${rangeAno}, ${rotuloPeriodo}), ainda restam ~${restantes}... continuando`;
@@ -2160,6 +2253,7 @@ async function executarRefreshMatchEmMassa() {
       break;
     }
 
+    barra.concluir(lotes, totalSucesso, totalSemMatch);
     const detalhes = todosDetalhes.map(r => `<li>${r.protocolo}: ${r.resultado}</li>`).join("");
     feedback.innerHTML =
       `✅ ${totalSucesso} com novo match, ${totalSemMatch} sem candidato ainda (${rotuloPlataforma}, ano ±${rangeAno}, ${rotuloPeriodo})` +
@@ -2168,6 +2262,7 @@ async function executarRefreshMatchEmMassa() {
     feedback.className = "feedback-refresh sucesso";
     setTimeout(carregar, 2000);
   } catch (err) {
+    barra.falhar();
     feedback.innerHTML = `❌ Erro: ${err.message}` + (lotes > 1 ? ` (depois de ${lotes - 1} lote(s) processado(s) com sucesso)` : "");
     feedback.className = "feedback-refresh erro";
   }
@@ -2216,6 +2311,8 @@ async function executarRefreshMatchAtivoEmMassa() {
   const feedback = document.getElementById("feedbackRefreshAtivo");
   feedback.innerHTML = "⏳ Reprocessando CPFs presos em aprovado_sem_match...";
   feedback.className = "feedback-refresh processando";
+  const barra = progressoMassa("progressoMassaAtivo", "btnRematchAtivoMassa");
+  barra.iniciar("Buscando CPFs elegíveis...");
 
   // Mesmo padrão de lotes/continuação do Rematch em Massa do Receptivo,
   // incluindo o offset que garante que cada chamada avança na planilha em
@@ -2235,6 +2332,7 @@ async function executarRefreshMatchAtivoEmMassa() {
       if (!data.sucesso) {
         feedback.innerHTML = `❌ ${data.erro}` + (lotes > 1 ? ` (depois de ${lotes - 1} lote(s) processado(s) com sucesso)` : "");
         feedback.className = "feedback-refresh erro";
+        barra.falhar();
         setTimeout(carregar, 2000);
         return;
       }
@@ -2244,6 +2342,7 @@ async function executarRefreshMatchAtivoEmMassa() {
       todosDetalhes.push(...(data.resultados || []));
 
       const restantes = data.restantes || 0;
+      barra.atualizar(lotes, totalSucesso, totalSemMatch, restantes);
       if (restantes > 0) {
         offset = data.proximoOffset || 0;
         feedback.innerHTML = `⏳ Processados ${totalSucesso + totalSemMatch} até agora, ainda restam ~${restantes}... continuando`;
@@ -2252,6 +2351,7 @@ async function executarRefreshMatchAtivoEmMassa() {
       break;
     }
 
+    barra.concluir(lotes, totalSucesso, totalSemMatch);
     const detalhes = todosDetalhes.map(r => `<li>${r.cpf}: ${r.resultado}</li>`).join("");
     feedback.innerHTML =
       `✅ ${totalSucesso} com novo match, ${totalSemMatch} sem candidato ainda` +
@@ -2260,6 +2360,7 @@ async function executarRefreshMatchAtivoEmMassa() {
     feedback.className = "feedback-refresh sucesso";
     setTimeout(carregar, 2000);
   } catch (err) {
+    barra.falhar();
     feedback.innerHTML = `❌ Erro: ${err.message}` + (lotes > 1 ? ` (depois de ${lotes - 1} lote(s) processado(s) com sucesso)` : "");
     feedback.className = "feedback-refresh erro";
   }
