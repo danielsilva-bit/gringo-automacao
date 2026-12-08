@@ -115,6 +115,32 @@
   .btn.massa:hover { opacity:.85; }
   .btn:hover { opacity:.88; }
 
+  /* Lojas prioritárias no match (08/12/2026) */
+  .card-prioridade .prio-ms { position:relative; }
+  .prio-ms-btn { width:100%; display:flex; justify-content:space-between; align-items:center; padding:7px 8px; border-radius:8px; border:1px solid var(--panel-border); background:var(--bg2); color:var(--text); font-size:13px; cursor:pointer; text-align:left; }
+  .prio-ms-pop { display:none; position:absolute; z-index:50; left:0; right:0; top:100%; margin-top:4px; background:var(--panel); border:1px solid rgba(255,159,28,.4); border-radius:8px; padding:8px; max-height:300px; overflow-y:auto; }
+  .prio-ms-pop.aberto { display:block; }
+  .prio-ms-pop input[type=text] { width:100%; box-sizing:border-box; padding:6px 8px; border-radius:6px; border:1px solid var(--panel-border); background:var(--bg2); color:var(--text); font-size:12px; margin-bottom:6px; }
+  .prio-ms-acoes { display:flex; gap:6px; margin-bottom:6px; }
+  .prio-ms-acoes .btn { padding:4px 8px; font-size:11px; }
+  .prio-ms-item { display:flex; gap:8px; align-items:center; padding:4px 2px; font-size:12px; color:var(--text); cursor:pointer; }
+  .prio-ordem { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; color:var(--muted); margin:4px 0 12px; }
+  .prio-pill { padding:3px 9px; border-radius:6px; font-size:12px; font-weight:700; }
+  .prio-pill.cred { background:rgba(57,217,122,.15); color:var(--green); }
+  .prio-pill.prio { background:rgba(255,159,28,.18); color:#ff9f1c; }
+  .prio-pill.uso { background:rgba(255,255,255,.08); color:var(--text); }
+  .prio-barra-acoes { display:flex; flex-wrap:wrap; gap:8px; }
+  .prio-form { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .prio-form input, .prio-form select { flex:1; min-width:110px; padding:7px 8px; border-radius:8px; border:1px solid var(--panel-border); background:var(--bg2); color:var(--text); font-size:13px; }
+  .prio-tabela-wrap { overflow-x:auto; margin-top:10px; }
+  .prio-tabela { width:100%; border-collapse:collapse; font-size:12px; }
+  .prio-tabela th { text-align:left; color:var(--muted); font-weight:600; padding:6px; border-bottom:1px solid var(--panel-border); white-space:nowrap; }
+  .prio-tabela td { padding:6px; border-bottom:1px solid var(--panel-border); color:var(--text); }
+  .prio-tabela td.vazio { color:var(--muted); text-align:center; padding:14px; }
+  .prio-tabela .prio-remover { background:none; border:none; color:var(--red); cursor:pointer; font-size:14px; }
+  .prio-rodape { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:flex-end; margin-top:10px; font-size:12px; color:var(--muted); }
+  .prio-rodape #prioContagem { margin-right:auto; }
+  .prio-pendente { color:#ff9f1c; font-weight:700; }
   /* Card "Refresh Match" — reprocessar lead(s) travado(s) manualmente */
   .card-refresh-match {
     background:linear-gradient(135deg, rgba(255,159,28,.15), rgba(15,108,184,.1));
@@ -288,6 +314,14 @@
         <div class="campo">
           <label for="filtroEstado">Estado</label>
           <select id="filtroEstado"><option value="">Todos</option></select>
+        </div>
+        <div class="campo">
+          <label for="filtroPrioritaria">Loja prioritária?</label>
+          <select id="filtroPrioritaria">
+            <option value="">Todas</option>
+            <option value="sim">Sim</option>
+            <option value="nao">Não</option>
+          </select>
         </div>
         <div class="campo">
           <label for="filtroCredicarro">Loja Credicarro?</label>
@@ -495,6 +529,82 @@
     </div>
 
     <div class="pagina" id="pagina-gerencial">
+      <!-- Lojas prioritárias no match (08/12/2026) -->
+      <div class="card-refresh-match card-prioridade" id="cardPrioridade">
+        <h3>⭐ Lojas prioritárias no match</h3>
+        <p>
+          Define quem leva o lead quando existe mais de uma loja válida (marca, modelo, ano e DDD
+          continuam obrigatórios). Vale para o Rematch Receptivo (automático, individual e em massa)
+          e para o match do Ativo (site). Depois de editar, clique em <strong>Salvar alterações</strong>.
+        </p>
+        <div class="massa-opcoes">
+          <div class="campo">
+            <label for="prioModo">Modo de prioridade</label>
+            <select id="prioModo">
+              <option value="PADRAO">Padrão (só Credicarro)</option>
+              <option value="CREDICARRO_DEPOIS_PRIORITARIAS">Credicarro, depois prioritárias</option>
+              <option value="PRIORITARIAS_DEPOIS_CREDICARRO">Prioritárias, depois Credicarro</option>
+            </select>
+          </div>
+          <div class="campo prio-ms">
+            <label>Lojas com prioridade ativa</label>
+            <button type="button" class="prio-ms-btn" id="prioMsBtn" aria-expanded="false">
+              <span id="prioMsTxt">Carregando...</span><span aria-hidden="true">▾</span>
+            </button>
+            <div class="prio-ms-pop" id="prioMsPop">
+              <input type="text" id="prioMsBusca" placeholder="Buscar por ID, nome ou grupo">
+              <div class="prio-ms-acoes">
+                <button type="button" class="btn secundario" id="prioMsTodas">Marcar todas</button>
+                <button type="button" class="btn secundario" id="prioMsNenhuma">Desmarcar todas</button>
+              </div>
+              <div id="prioMsLista"></div>
+            </div>
+          </div>
+        </div>
+        <div class="prio-ordem" id="prioOrdem"></div>
+
+        <div class="prio-barra-acoes">
+          <button type="button" class="btn secundario" id="prioBaixarModelo">⬇ Baixar modelo CSV</button>
+          <button type="button" class="btn secundario" id="prioSubirCsvBtn">⬆ Subir lista CSV</button>
+          <input type="file" id="prioSubirCsv" accept=".csv,text/csv" style="display:none">
+          <button type="button" class="btn secundario" id="prioAdicionarBtn">+ Adicionar loja</button>
+        </div>
+
+        <div class="prio-form" id="prioForm" style="display:none;">
+          <input type="text" id="prioNovoId" placeholder="ID loja">
+          <input type="text" id="prioNovoNome" placeholder="Nome loja">
+          <input type="text" id="prioNovoCnpj" placeholder="CNPJ">
+          <select id="prioNovoPlat"><option value="UBR">UBR</option><option value="Moto">Moto</option></select>
+          <input type="text" id="prioNovoGrupo" placeholder="Grupo (vazio = -)">
+          <button type="button" class="btn refresh" id="prioNovoOk">Incluir</button>
+          <button type="button" class="btn secundario" id="prioNovoCancelar">Cancelar</button>
+        </div>
+
+        <div class="massa-opcoes" style="margin-top:12px;">
+          <div class="campo">
+            <label for="prioFiltroPlat">Plataforma</label>
+            <select id="prioFiltroPlat"><option value="">Todas</option><option value="UBR">UBR</option><option value="Moto">Moto</option></select>
+          </div>
+          <div class="campo">
+            <label for="prioFiltroGrupo">Grupo</label>
+            <select id="prioFiltroGrupo"><option value="">Todos</option></select>
+          </div>
+        </div>
+
+        <div class="prio-tabela-wrap">
+          <table class="prio-tabela">
+            <thead><tr><th>Ativa</th><th>ID loja</th><th>Nome loja</th><th>CNPJ</th><th>UBR/Moto</th><th>Grupo</th><th></th></tr></thead>
+            <tbody id="prioTbody"></tbody>
+          </table>
+        </div>
+        <div class="prio-rodape">
+          <span id="prioContagem"></span>
+          <span id="prioPendente" class="prio-pendente" style="display:none;">Alterações não salvas</span>
+          <button type="button" class="btn refresh" id="prioSalvar">💾 Salvar alterações</button>
+        </div>
+        <div id="feedbackPrioridade" class="feedback-refresh"></div>
+      </div>
+
       <div class="card-refresh-match">
         <h3>🔄 Refresh Match - Reprocessar Lead (Receptivo)</h3>
         <p>
@@ -738,6 +848,7 @@ function linhasFiltradas() {
   const faixa = document.getElementById("filtroFaixa").value;
   const estado = document.getElementById("filtroEstado").value;
   const credicarro = document.getElementById("filtroCredicarro").value;
+  const prioritaria = document.getElementById("filtroPrioritaria").value;
   const tipoVeiculo = document.getElementById("filtroTipoVeiculo").value;
   const status = document.getElementById("filtroStatus").value;
   const faixaAno = document.getElementById("filtroFaixaAno").value;
@@ -750,6 +861,8 @@ function linhasFiltradas() {
     if (estado && r.estado !== estado) return false;
     if (credicarro === "sim" && !r.lojaCredicarro) return false;
     if (credicarro === "nao" && r.lojaCredicarro) return false;
+    if (prioritaria === "sim" && !r.lojaPrioritaria) return false;
+    if (prioritaria === "nao" && r.lojaPrioritaria) return false;
     if (tipoVeiculo && r.tipoVeiculo !== tipoVeiculo) return false;
     if (faixaAno && r.faixaAno !== faixaAno) return false;
     // "Enviado" no filtro cobre Enviado + Enviado_Rematch, igual ao resto do
@@ -1976,11 +2089,273 @@ function atualizarTicker() {
   document.getElementById("tickerConteudo2").innerHTML = html;
 }
 
+// ---------- Lojas prioritárias no match (08/12/2026) ----------
+// A lista fica na aba "lojas_Prioritarias" da planilha (o backend lê e grava);
+// o modo fica salvo no Apps Script. Aqui só se edita localmente até clicar em
+// "Salvar alterações" -- nada vai para a planilha antes disso.
+var PRIO = { modo: "PADRAO", lojas: [], carregado: false, sujo: false };
+var PRIO_COLUNAS_MODELO = ["ID loja", "Nome loja", "CNPJ", "UBR/Moto", "Grupo"];
+
+function escHtmlPrio(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function normalizarIdLojaPrio(v) {
+  let s = String(v == null ? "" : v).trim();
+  if (/^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, ""); // 10234.0 vindo do Excel
+  return s;
+}
+function normalizarPlataformaPrio(v) {
+  const s = String(v == null ? "" : v).trim().toLowerCase();
+  if (!s) return "";
+  if (s.indexOf("moto") >= 0) return "Moto";
+  if (s === "ubr" || s.indexOf("usados") >= 0) return "UBR";
+  return null; // inválido
+}
+function formatarCnpjPrio(v) {
+  let d = String(v == null ? "" : v).replace(/\D/g, "");
+  if (!d) return "";
+  if (d.length < 14) d = d.padStart(14, "0"); // Excel costuma comer o zero da frente
+  if (d.length !== 14) return String(v).trim();
+  return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+}
+function grupoPrio(v) {
+  const s = String(v == null ? "" : v).trim();
+  return s ? s : "-";
+}
+function marcarPrioSujo(sujo) {
+  PRIO.sujo = sujo;
+  document.getElementById("prioPendente").style.display = sujo ? "" : "none";
+}
+function feedbackPrio(html, classe) {
+  const f = document.getElementById("feedbackPrioridade");
+  f.innerHTML = html;
+  f.className = "feedback-refresh " + (classe || "");
+}
+
+async function carregarPrioridade(forcar) {
+  if (PRIO.sujo && !forcar) return; // não atropela edição em andamento
+  try {
+    const url = `${WEBAPP_URL}?action=getPrioridade&token=${encodeURIComponent(DASH_TOKEN)}`;
+    const data = await fetch(url, { cache: "no-store" }).then((r) => r.json());
+    if (!data.sucesso) throw new Error(data.erro || "resposta inválida");
+    PRIO.modo = data.modo || "PADRAO";
+    PRIO.lojas = (data.lojas || []).map((l) => ({
+      id: normalizarIdLojaPrio(l.id), nome: String(l.nome || ""), cnpj: formatarCnpjPrio(l.cnpj),
+      plataforma: normalizarPlataformaPrio(l.plataforma) || "UBR", grupo: grupoPrio(l.grupo), ativa: l.ativa !== false,
+    }));
+    PRIO.carregado = true;
+    marcarPrioSujo(false);
+    renderPrioridade();
+  } catch (e) {
+    document.getElementById("prioMsTxt").textContent = "Não carregou";
+    feedbackPrio(`❌ Não consegui carregar as lojas prioritárias: ${escHtmlPrio(e.message)}. O backend novo já foi publicado?`, "erro");
+  }
+}
+
+function lojasPrioVisiveis() {
+  const fp = document.getElementById("prioFiltroPlat").value;
+  const fg = document.getElementById("prioFiltroGrupo").value;
+  return PRIO.lojas.filter((l) => (!fp || l.plataforma === fp) && (!fg || l.grupo === fg));
+}
+
+function renderPrioridade() {
+  const modoSel = document.getElementById("prioModo");
+  modoSel.value = PRIO.modo;
+  const ativas = PRIO.lojas.filter((l) => l.ativa).length;
+  document.getElementById("prioMsTxt").textContent =
+    PRIO.lojas.length === 0 ? "Nenhuma loja cadastrada" :
+    ativas === 0 ? "Nenhuma loja selecionada" : ativas === 1 ? "1 loja selecionada" : `${ativas} lojas selecionadas`;
+
+  const cred = (n) => `<span class="prio-pill cred">${n} Credicarro</span>`;
+  const prio = (n) => `<span class="prio-pill prio">${n} Prioritárias (${ativas})</span>`;
+  const uso = (n) => `<span class="prio-pill uso">${n} Revenda menos usada</span>`;
+  const seta = " → ";
+  let ordem = "Desempate entre lojas válidas: ";
+  if (PRIO.modo === "CREDICARRO_DEPOIS_PRIORITARIAS") ordem += cred(1) + seta + prio(2) + seta + uso(3);
+  else if (PRIO.modo === "PRIORITARIAS_DEPOIS_CREDICARRO") ordem += prio(1) + seta + cred(2) + seta + uso(3);
+  else ordem += cred(1) + seta + uso(2) + ' <span>(lista de prioritárias ignorada)</span>';
+  if (PRIO.modo !== "PADRAO" && ativas === 0) ordem += ' <span class="prio-pendente">Nenhuma loja ativa: na prática fica igual ao padrão.</span>';
+  document.getElementById("prioOrdem").innerHTML = ordem;
+
+  // opções do filtro de grupo
+  const selGrupo = document.getElementById("prioFiltroGrupo");
+  const atualGrupo = selGrupo.value;
+  const grupos = [...new Set(PRIO.lojas.map((l) => l.grupo).filter((g) => g && g !== "-"))].sort();
+  selGrupo.innerHTML = '<option value="">Todos</option>' + grupos.map((g) => `<option value="${escHtmlPrio(g)}">${escHtmlPrio(g)}</option>`).join("");
+  if (grupos.indexOf(atualGrupo) >= 0) selGrupo.value = atualGrupo;
+
+  // lista suspensa (multi-seleção)
+  const busca = document.getElementById("prioMsBusca").value.trim().toLowerCase();
+  document.getElementById("prioMsLista").innerHTML = PRIO.lojas
+    .map((l, i) => ({ l, i }))
+    .filter(({ l }) => !busca || (l.id + " " + l.nome + " " + l.grupo).toLowerCase().indexOf(busca) >= 0)
+    .map(({ l, i }) => `<label class="prio-ms-item"><input type="checkbox" data-prio-i="${i}" ${l.ativa ? "checked" : ""}> ${escHtmlPrio(l.id)} · ${escHtmlPrio(l.nome || "(sem nome)")}${l.grupo !== "-" ? " · " + escHtmlPrio(l.grupo) : ""}</label>`)
+    .join("") || '<div style="font-size:12px;color:var(--muted);padding:4px;">Nenhuma loja encontrada</div>';
+
+  // tabela
+  const vis = lojasPrioVisiveis();
+  document.getElementById("prioTbody").innerHTML = vis.length === 0
+    ? `<tr><td colspan="7" class="vazio">${PRIO.lojas.length === 0 ? "Nenhuma loja cadastrada. Suba um CSV ou adicione uma loja." : "Nenhuma loja com esses filtros."}</td></tr>`
+    : vis.map((l) => {
+        const i = PRIO.lojas.indexOf(l);
+        return `<tr><td><input type="checkbox" data-prio-i="${i}" ${l.ativa ? "checked" : ""} aria-label="Prioridade ativa ${escHtmlPrio(l.id)}"></td>` +
+          `<td>${escHtmlPrio(l.id)}</td><td>${escHtmlPrio(l.nome)}</td><td>${escHtmlPrio(l.cnpj)}</td><td>${escHtmlPrio(l.plataforma)}</td>` +
+          `<td>${escHtmlPrio(l.grupo)}</td><td><button type="button" class="prio-remover" data-prio-remover="${i}" title="Remover loja" aria-label="Remover loja ${escHtmlPrio(l.id)}">✕</button></td></tr>`;
+      }).join("");
+  document.getElementById("prioContagem").textContent =
+    `${vis.length} de ${PRIO.lojas.length} loja(s) · ${ativas} ativa(s)`;
+}
+
+// CSV: aceita ";" (Excel BR) ou ","; campos entre aspas; cabeçalho obrigatório.
+function lerCsvPrio(texto) {
+  texto = texto.replace(/^﻿/, "");
+  const primeira = texto.split(/\r?\n/)[0] || "";
+  const sep = (primeira.match(/;/g) || []).length >= (primeira.match(/,/g) || []).length ? ";" : ",";
+  const linhas = []; let campo = "", linha = [], aspas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (aspas) {
+      if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; }
+      else if (c === '"') aspas = false;
+      else campo += c;
+    } else if (c === '"') aspas = true;
+    else if (c === sep) { linha.push(campo); campo = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && texto[i + 1] === "\n") i++;
+      linha.push(campo); linhas.push(linha); linha = []; campo = "";
+    } else campo += c;
+  }
+  if (campo !== "" || linha.length) { linha.push(campo); linhas.push(linha); }
+  return linhas.filter((l) => l.some((v) => String(v).trim() !== ""));
+}
+
+function importarCsvPrio(texto) {
+  const linhas = lerCsvPrio(texto);
+  if (linhas.length < 2) return { erro: "O arquivo está vazio ou só tem o cabeçalho." };
+  const norm = (s) => String(s).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
+  const cab = linhas[0].map(norm);
+  const achar = (...nomes) => cab.findIndex((c) => nomes.indexOf(c) >= 0);
+  const iId = achar("id loja", "id", "id_loja", "id admix", "id_admix");
+  const iNome = achar("nome loja", "nome", "nome_loja", "loja");
+  const iCnpj = achar("cnpj");
+  const iPlat = achar("ubr/moto", "plataforma", "ubr / moto", "ubr ou moto");
+  const iGrupo = achar("grupo", "grupo?");
+  if (iId < 0) return { erro: 'Não achei a coluna "ID loja". Use o modelo do botão "Baixar modelo CSV".' };
+
+  let novas = 0, atualizadas = 0; const erros = []; const vistos = new Set();
+  linhas.slice(1).forEach((l, k) => {
+    const nLinha = k + 2;
+    const id = normalizarIdLojaPrio(l[iId]);
+    if (!id) { erros.push(`linha ${nLinha}: ID loja vazio`); return; }
+    if (vistos.has(id)) { erros.push(`linha ${nLinha}: ID ${id} repetido no arquivo (ficou o primeiro)`); return; }
+    vistos.add(id);
+    const platBruta = iPlat >= 0 ? l[iPlat] : "";
+    let plataforma = normalizarPlataformaPrio(platBruta);
+    if (plataforma === null) { erros.push(`linha ${nLinha}: UBR/Moto "${platBruta}" não reconhecido (use UBR ou Moto)`); return; }
+    const dados = {
+      id, nome: iNome >= 0 ? String(l[iNome] || "").trim() : "",
+      cnpj: iCnpj >= 0 ? formatarCnpjPrio(l[iCnpj]) : "",
+      plataforma: plataforma || "UBR",
+      grupo: grupoPrio(iGrupo >= 0 ? l[iGrupo] : ""),
+    };
+    const existente = PRIO.lojas.find((x) => x.id === id);
+    if (existente) { Object.assign(existente, dados); atualizadas++; }
+    else { PRIO.lojas.push(Object.assign({ ativa: true }, dados)); novas++; }
+  });
+  return { novas, atualizadas, erros };
+}
+
+function baixarModeloPrio() {
+  const csv = "﻿" + PRIO_COLUNAS_MODELO.join(";") + "\r\n";
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "modelo-lojas-prioritarias.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+async function salvarPrioridade() {
+  const btn = document.getElementById("prioSalvar");
+  btn.disabled = true;
+  feedbackPrio("⏳ Salvando...", "processando");
+  try {
+    const url = `${WEBAPP_URL}?action=salvarPrioridade&token=${encodeURIComponent(DASH_TOKEN)}`;
+    // text/plain evita a pré-checagem de CORS do navegador no Apps Script
+    const corpo = JSON.stringify({ modo: PRIO.modo, lojas: PRIO.lojas });
+    const data = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: corpo }).then((r) => r.json());
+    if (!data.sucesso) throw new Error(data.erro || "resposta inválida");
+    marcarPrioSujo(false);
+    feedbackPrio(`✅ Salvo: ${data.total != null ? data.total : PRIO.lojas.length} loja(s) na aba lojas_Prioritarias, modo "${escHtmlPrio(document.getElementById("prioModo").selectedOptions[0].text)}".`, "sucesso");
+    setTimeout(carregar, 1500);
+  } catch (e) {
+    feedbackPrio(`❌ Não salvou: ${escHtmlPrio(e.message)}. Suas alterações continuam na tela; tente de novo.`, "erro");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+(function ligarPrioridade() {
+  const $ = (id) => document.getElementById(id);
+  $("prioModo").addEventListener("change", () => { PRIO.modo = $("prioModo").value; marcarPrioSujo(true); renderPrioridade(); });
+  $("prioMsBtn").addEventListener("click", () => {
+    const aberto = $("prioMsPop").classList.toggle("aberto");
+    $("prioMsBtn").setAttribute("aria-expanded", aberto ? "true" : "false");
+    if (aberto) $("prioMsBusca").focus();
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".prio-ms")) { $("prioMsPop").classList.remove("aberto"); $("prioMsBtn").setAttribute("aria-expanded", "false"); }
+  });
+  $("prioMsBusca").addEventListener("input", renderPrioridade);
+  $("prioMsTodas").addEventListener("click", () => { PRIO.lojas.forEach((l) => (l.ativa = true)); marcarPrioSujo(true); renderPrioridade(); });
+  $("prioMsNenhuma").addEventListener("click", () => { PRIO.lojas.forEach((l) => (l.ativa = false)); marcarPrioSujo(true); renderPrioridade(); });
+  $("cardPrioridade").addEventListener("change", (e) => {
+    const i = e.target.getAttribute && e.target.getAttribute("data-prio-i");
+    if (i !== null && i !== undefined && PRIO.lojas[i]) { PRIO.lojas[i].ativa = e.target.checked; marcarPrioSujo(true); renderPrioridade(); }
+  });
+  $("cardPrioridade").addEventListener("click", (e) => {
+    const i = e.target.getAttribute && e.target.getAttribute("data-prio-remover");
+    if (i !== null && i !== undefined && PRIO.lojas[i]) { PRIO.lojas.splice(Number(i), 1); marcarPrioSujo(true); renderPrioridade(); }
+  });
+  $("prioFiltroPlat").addEventListener("change", renderPrioridade);
+  $("prioFiltroGrupo").addEventListener("change", renderPrioridade);
+  $("prioBaixarModelo").addEventListener("click", baixarModeloPrio);
+  $("prioSubirCsvBtn").addEventListener("click", () => $("prioSubirCsv").click());
+  $("prioSubirCsv").addEventListener("change", async (e) => {
+    const arq = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!arq) return;
+    const r = importarCsvPrio(await arq.text());
+    if (r.erro) { feedbackPrio(`❌ ${escHtmlPrio(r.erro)}`, "erro"); return; }
+    if (r.novas || r.atualizadas) marcarPrioSujo(true);
+    renderPrioridade();
+    const errosHtml = r.erros.length ? `<ul>${r.erros.slice(0, 20).map((x) => `<li>${escHtmlPrio(x)}</li>`).join("")}${r.erros.length > 20 ? `<li>... e mais ${r.erros.length - 20}</li>` : ""}</ul>` : "";
+    feedbackPrio(`📄 ${escHtmlPrio(arq.name)}: ${r.novas} nova(s), ${r.atualizadas} atualizada(s)` +
+      (r.erros.length ? `, ${r.erros.length} linha(s) ignorada(s):` : ".") + errosHtml +
+      (r.novas || r.atualizadas ? " Confira a tabela e clique em <strong>Salvar alterações</strong>." : ""), r.erros.length ? "erro" : "processando");
+  });
+  $("prioAdicionarBtn").addEventListener("click", () => { $("prioForm").style.display = ""; $("prioNovoId").focus(); });
+  $("prioNovoCancelar").addEventListener("click", () => { $("prioForm").style.display = "none"; });
+  $("prioNovoOk").addEventListener("click", () => {
+    const id = normalizarIdLojaPrio($("prioNovoId").value);
+    if (!id) { feedbackPrio("⚠️ Preencha o ID da loja.", "erro"); $("prioNovoId").focus(); return; }
+    if (PRIO.lojas.some((l) => l.id === id)) { feedbackPrio(`⚠️ A loja ${escHtmlPrio(id)} já está na lista.`, "erro"); return; }
+    PRIO.lojas.push({ id, nome: $("prioNovoNome").value.trim(), cnpj: formatarCnpjPrio($("prioNovoCnpj").value),
+      plataforma: $("prioNovoPlat").value, grupo: grupoPrio($("prioNovoGrupo").value), ativa: true });
+    ["prioNovoId", "prioNovoNome", "prioNovoCnpj", "prioNovoGrupo"].forEach((k) => ($(k).value = ""));
+    $("prioForm").style.display = "none";
+    marcarPrioSujo(true); renderPrioridade();
+    feedbackPrio(`Loja ${escHtmlPrio(id)} incluída. Clique em <strong>Salvar alterações</strong> para gravar.`, "processando");
+  });
+  $("prioSalvar").addEventListener("click", salvarPrioridade);
+  window.addEventListener("beforeunload", (e) => { if (PRIO.sujo) { e.preventDefault(); e.returnValue = ""; } });
+})();
+
 // ---------- CSV ----------
 
 function baixarCsv() {
   const linhas = linhasFiltradas();
-  const colunas = ["data","status","temCodigo","marca","modelo","ano","tipoBase","versao","type","nomeRevenda","revDDD","valorAnuncio","cidade","faixaValor","lojaCredicarro","tipoVeiculo","faixaAno"];
+  const colunas = ["data","status","temCodigo","marca","modelo","ano","tipoBase","versao","type","nomeRevenda","revDDD","valorAnuncio","cidade","faixaValor","lojaCredicarro","lojaPrioritaria","tipoVeiculo","faixaAno"];
   const escapar = v => `"${String(v === undefined || v === null ? "" : v).replace(/"/g,'""')}"`;
   const linhasCsv = [colunas.join(",")].concat(
     linhas.map(r => colunas.map(c => escapar(r[c])).join(","))
@@ -2392,6 +2767,7 @@ async function carregar() {
 
     renderTudo();
     atualizarTicker();
+    carregarPrioridade();
   } catch (e) {
     document.getElementById("atualizado").innerHTML = `<span class="err">Não consegui carregar os dados: ${e.message}. Confirme WEBAPP_URL e DASH_TOKEN no topo do script.</span>`;
   }
@@ -2412,6 +2788,7 @@ document.getElementById("filtroCidade").addEventListener("change", renderTudo);
 document.getElementById("filtroFaixa").addEventListener("change", renderTudo);
 document.getElementById("filtroEstado").addEventListener("change", renderTudo);
 document.getElementById("filtroCredicarro").addEventListener("change", renderTudo);
+document.getElementById("filtroPrioritaria").addEventListener("change", renderTudo);
 document.getElementById("filtroTipoVeiculo").addEventListener("change", renderTudo);
 document.getElementById("filtroStatus").addEventListener("change", renderTudo);
 document.getElementById("filtroFaixaAno").addEventListener("change", renderTudo);
@@ -2424,6 +2801,7 @@ document.getElementById("btnLimpar").addEventListener("click", function () {
   document.getElementById("filtroFaixa").value = "";
   document.getElementById("filtroEstado").value = "";
   document.getElementById("filtroCredicarro").value = "";
+  document.getElementById("filtroPrioritaria").value = "";
   document.getElementById("filtroTipoVeiculo").value = "";
   document.getElementById("filtroStatus").value = "";
   document.getElementById("filtroFaixaAno").value = "";
