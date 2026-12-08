@@ -33,9 +33,14 @@ function paraDataMassa_(v) {
   return null;
 }
 
-// Data do lead na aba Entrada: Timestamp, depois Data, depois Data_Hora.
+// Data do lead na aba Entrada: a coluna Data (a mesma que o dashboard e o
+// Funil usam, lida com formatarDiaChave, que entende Date, "dd/mm/aaaa",
+// "dd.mm.aaaa" e número de série); se estiver vazia, Data_Hora e Timestamp.
 function dataDoLeadEntrada_(linha) {
-  const candidatos = [linha[COL.TIMESTAMP - 1], linha[COL.DATA - 1], linha[COL.DATA_HORA - 1]];
+  const chave = typeof formatarDiaChave === 'function' ? formatarDiaChave(linha[COL.DATA - 1]) : '';
+  const viaChave = /^\d{4}-\d{2}-\d{2}$/.test(chave) ? paraDataMassa_(chave) : null;
+  if (viaChave) return viaChave;
+  const candidatos = [linha[COL.DATA - 1], linha[COL.DATA_HORA - 1], linha[COL.TIMESTAMP - 1]];
   for (let i = 0; i < candidatos.length; i++) {
     const d = paraDataMassa_(candidatos[i]);
     if (d) return d;
@@ -73,6 +78,9 @@ function dentroDoPeriodoMassa_(linha, periodo) {
 }
 
 // ---------------------------------------------------------------------
+// JÁ LIGADO no Código.gs entregue em 08/12 (refreshMatchEmMassa recebe o
+// 4º argumento e filtra no laço e na contagem de "restantes"). As notas
+// abaixo ficam só como referência.
 // COMO LIGAR em refreshMatchEmMassa (2 linhas):
 //
 // 1) No começo da função, junto de onde lê plataforma/rangeAno:

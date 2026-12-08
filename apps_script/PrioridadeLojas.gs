@@ -175,15 +175,13 @@ function registrarEntregaPrioritaria_(jornada, idAdmix, nomeLoja, lead, cliente)
 // Procura nome, plataforma, CNPJ e grupo pelo Id_Admix: primeiro na aba
 // Entrada (leads já recebidos), depois no Estoque_base_Dados. CNPJ e Grupo
 // só são preenchidos se alguma dessas abas tiver colunas com esses nomes.
-function buscarInfoLojas_(ids) {
+function buscarInfoLojas_(ids, usarEstoque) {
   const faltam = {};
   ids.forEach(function (id) { if (id) faltam[normalizarIdLojaPrio_(id)] = true; });
   const achados = {};
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const fontes = [
-    { aba: 'Entrada', plataforma: 'tipo_veiculo' },
-    { aba: 'Estoque_base_Dados', plataforma: 'tipo_veiculo' }
-  ];
+  const fontes = [{ aba: 'Entrada' }];
+  if (usarEstoque !== false) fontes.push({ aba: 'Estoque_base_Dados' }); // ~146 mil linhas: só ao salvar/buscar
   fontes.forEach(function (f) {
     if (Object.keys(faltam).length === 0) return;
     const aba = ss.getSheetByName(f.aba);
@@ -192,11 +190,12 @@ function buscarInfoLojas_(ids) {
     const cId = idx['id_admix'];
     if (cId === undefined) return;
     const cols = {
-      nome: idx['nome_revenda'], plataforma: idx[f.plataforma],
+      nome: idx['nome_revenda'], plataforma: idx['tipo_veiculo'],
       cnpj: idx['cnpj'] !== undefined ? idx['cnpj'] : idx['cnpj_revenda'],
       grupo: idx['grupo'] !== undefined ? idx['grupo'] : idx['grupo_revenda']
     };
-    const usadas = [cId].concat(Object.keys(cols).map(function (k) { return cols[k]; }).filter(function (c) { return c !== undefined; }));
+    const cMarca = idx['marca'], cLink = idx['link_anuncio'];
+    const usadas = [cId, cMarca, cLink].concat(Object.keys(cols).map(function (k) { return cols[k]; })).filter(function (c) { return c !== undefined; });
     const ultimaCol = Math.max.apply(null, usadas) + 1;
     const dados = aba.getRange(2, 1, aba.getLastRow() - 1, ultimaCol).getValues();
     for (let i = dados.length - 1; i >= 0; i--) { // de baixo pra cima = mais recente primeiro
@@ -209,20 +208,27 @@ function buscarInfoLojas_(ids) {
         if (campo === 'plataforma') v = normalizarPlataformaPrio_(v);
         if (v) atual[campo] = v;
       });
+      // Estoque não tem Tipo_Veiculo: deduz pela marca/link, mesma regra do Código.gs
+      if (!atual.plataforma && cols.plataforma === undefined && typeof classificarTipoVeiculo === 'function' && (cMarca !== undefined || cLink !== undefined)) {
+        const tipo = classificarTipoVeiculo(cMarca !== undefined ? dados[i][cMarca] : '', cLink !== undefined ? dados[i][cLink] : '');
+        const plat = normalizarPlataformaPrio_(tipo);
+        if (plat) atual.plataforma = plat;
+      }
       achados[id] = atual;
       if (atual.nome && atual.plataforma && (cols.cnpj === undefined || atual.cnpj) && (cols.grupo === undefined || atual.grupo)) delete faltam[id];
+      if (Object.keys(faltam).length === 0) break;
     }
   });
   return achados;
 }
 
 // Completa só campos vazios; o que foi digitado nunca é trocado.
-function completarLojasAutomaticamente_(lojas) {
+function completarLojasAutomaticamente_(lojas, usarEstoque) {
   const precisam = lojas.filter(function (l) {
     return !l.nome || !l.plataforma || !l.cnpj || !l.grupo || l.grupo === '-';
   }).map(function (l) { return l.id; });
   if (!precisam.length) return lojas;
-  const info = buscarInfoLojas_(precisam);
+  const info = buscarInfoLojas_(precisam, usarEstoque);
   lojas.forEach(function (l) {
     const achado = info[l.id];
     if (!achado) return;
@@ -270,13 +276,15 @@ function resumoEntregasPorLoja_(ids) {
   const entrada = ss.getSheetByName('Entrada');
   if (entrada && entrada.getLastRow() >= 2) {
     const idx = indicesCabecalhoPrio_(entrada);
-    const cId = idx['id_admix'], cSt = idx['status'], cTs = idx['timestamp'] !== undefined ? idx['timestamp'] : idx['data'];
+    const cId = idx['id_admix'], cSt = idx['status'], cTs = idx['data'] !== undefined ? idx['data'] : idx['timestamp'];
     if (cId !== undefined && cSt !== undefined) {
       const ultimaCol = Math.max(cId, cSt, cTs === undefined ? 0 : cTs) + 1;
       entrada.getRange(2, 1, entrada.getLastRow() - 1, ultimaCol).getValues().forEach(function (l) {
         const id = normalizarIdLojaPrio_(l[cId]);
         const st = textoPrio_(l[cSt]);
-        if (quer[id] && (st === 'Enviado' || st === 'Enviado_Rematch')) somar(id, cTs === undefined ? null : paraData(l[cTs]));
+        if (!quer[id] || (st !== 'Enviado' && st !== 'Enviado_Rematch')) return;
+        const chave = cTs === undefined ? '' : (typeof formatarDiaChave === 'function' ? formatarDiaChave(l[cTs]) : '');
+        somar(id, /^\d{4}-\d{2}-\d{2}$/.test(chave) ? new Date(+chave.slice(0, 4), +chave.slice(5, 7) - 1, +chave.slice(8, 10)) : paraData(l[cTs]));
       });
     }
   }
@@ -291,14 +299,24 @@ function resumoEntregasPorLoja_(ids) {
   return res;
 }
 
+function mascararLeadPrio_(v) {
+  const d = String(v == null ? '' : v).replace(/\D/g, '');
+  return d ? '...' + d.slice(-4) : '';
+}
+
 // ---------- endpoints do dashboard ----------
 function getPrioridade_() {
-  const lojas = completarLojasAutomaticamente_(lerLojasPrioritarias_());
+  // Na leitura do dashboard só olha a aba Entrada (leve); o estoque inteiro é
+  // consultado ao salvar e ao adicionar uma loja pelo ID.
+  const lojas = completarLojasAutomaticamente_(lerLojasPrioritarias_(), false);
   const log = lerUltimasLinhas_(ABA_LOJAS_PRIORITARIAS_LOG, CAB_LOJAS_PRIO_LOG.length, LIMITE_LOG_DASH).map(function (l) {
     return { data: l[0], quem: l[1], id: l[2], campo: l[3], de: l[4], para: l[5], origem: l[6] };
   });
   const entregas = lerUltimasLinhas_(ABA_LOJAS_PRIORITARIAS_ENTREGAS, CAB_LOJAS_PRIO_ENTREGAS.length, LIMITE_ENTREGAS_DASH).map(function (l) {
-    return { data: l[0], jornada: l[1], id: l[2], loja: l[3], prioridade: l[4], lead: l[5], cliente: l[6] };
+    // O dashboard é público (DASH_TOKEN fica no código da página): nunca manda
+    // nome do cliente nem protocolo/CPF completo -- só o final, para conferir
+    // na planilha (aba lojas_Prioritarias_Entregas tem o registro completo).
+    return { data: l[0], jornada: l[1], id: l[2], loja: l[3], prioridade: l[4], lead: mascararLeadPrio_(l[5]) };
   });
   return {
     sucesso: true,
@@ -410,6 +428,9 @@ function salvarPrioridade_(e) {
 }
 
 // ---------------------------------------------------------------------
+// JÁ LIGADO no Código.gs entregue em 08/12 (doGet, doPost, as duas
+// ordenações, os 4 registros de entrega e lojaPrioritaria no getStats).
+// As notas abaixo ficam só como referência.
 // COMO LIGAR (6 pontos no Code.gs atual):
 //
 // 1) doGet, junto das outras actions (depois da checagem de token):

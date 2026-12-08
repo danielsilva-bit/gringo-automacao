@@ -2397,12 +2397,12 @@ function renderHistoricoPrio() {
       : '<tr><td colspan="7" class="vazio">Nenhuma alteração registrada ainda.</td></tr>';
     dica.textContent = "Mostra as últimas 300 alterações. O histórico completo fica na aba lojas_Prioritarias_Log da planilha.";
   } else {
-    head.innerHTML = "<tr><th>Data</th><th>Jornada</th><th>Loja</th><th>Prioridade usada</th><th>Lead</th><th>Cliente</th></tr>";
+    head.innerHTML = "<tr><th>Data</th><th>Jornada</th><th>Loja</th><th>Prioridade usada</th><th title=\"Final do protocolo (Receptivo) ou do CPF (Ativo); o registro completo fica na planilha\">Lead (final)</th></tr>";
     const linhas = PRIO.entregas.filter((x) => casa(x.id, x.loja));
     body.innerHTML = linhas.length ? linhas.map((x) =>
       `<tr><td>${escHtmlPrio(x.data)}</td><td>${escHtmlPrio(x.jornada)}</td><td>${escHtmlPrio(x.id)} · ${escHtmlPrio(x.loja)}</td>` +
-      `<td>${escHtmlPrio(x.prioridade)}</td><td>${escHtmlPrio(x.lead)}</td><td>${escHtmlPrio(x.cliente)}</td></tr>`).join("")
-      : '<tr><td colspan="6" class="vazio">Nenhum lead entregue por prioridade ainda.</td></tr>';
+      `<td>${escHtmlPrio(x.prioridade)}</td><td>${escHtmlPrio(x.lead)}</td></tr>`).join("")
+      : '<tr><td colspan="5" class="vazio">Nenhum lead entregue por prioridade ainda.</td></tr>';
     dica.textContent = "Leads em que a prioridade decidiu a loja (últimos 200; completo na aba lojas_Prioritarias_Entregas). " +
       "A coluna Leads da tabela de lojas mostra total / últimos 30 dias: Receptivo com todo o histórico, Ativo a partir da ativação.";
   }
