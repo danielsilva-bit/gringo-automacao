@@ -135,6 +135,12 @@
   /* Filtros do Rematch em Massa (Plataforma / Diferença de ano) — 15/09 */
   .massa-opcoes { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
   .massa-opcoes .campo { min-width:170px; flex:1; }
+  .aviso-massa-fundo { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:9999; }
+  .aviso-massa-fundo.aberto { display:flex; }
+  .aviso-massa { background:var(--panel); border:1px solid #ff9f1c; border-radius:12px; padding:22px; max-width:440px; width:90%; color:#fff; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  .aviso-massa h4 { margin:0 0 10px; color:#ff9f1c; font-size:17px; }
+  .aviso-massa p { margin:0 0 10px; font-size:14px; line-height:1.45; }
+  .aviso-massa .acoes { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
   .feedback-refresh { margin-top:10px; font-size:12px; min-height:20px; color:var(--text); }
   .feedback-refresh.sucesso { color:var(--green); }
   .feedback-refresh.erro { color:var(--red); }
@@ -497,9 +503,10 @@
         </div>
         <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--panel-border);">
           <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-            <strong>Rematch em Massa:</strong> reprocessa TODOS os leads travados em Erro_RPA e
-            Codigo_Sem_Match, mesmo os que já foram reprocessados antes. Os dois filtros abaixo
-            valem só pra essa rodada (não mudam o padrão do sistema).
+            <strong>Rematch em Massa:</strong> reprocessa os leads travados em Erro_RPA e
+            Codigo_Sem_Match, mesmo os que já foram reprocessados antes. Por segurança, o padrão
+            é só leads dos <strong>últimos 30 dias</strong>; um período maior pede confirmação.
+            Os filtros abaixo valem só pra essa rodada (não mudam o padrão do sistema).
           </div>
           <div class="massa-opcoes">
             <div class="campo">
@@ -516,6 +523,16 @@
                 <option value="1">± 1 ano</option>
                 <option value="2" selected>± 2 anos (padrão)</option>
                 <option value="3">± 3 anos</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="massaPeriodo">Período dos leads</label>
+              <select id="massaPeriodo">
+                <option value="30" selected>Últimos 30 dias (padrão)</option>
+                <option value="60">Últimos 60 dias</option>
+                <option value="90">Últimos 90 dias</option>
+                <option value="180">Últimos 180 dias</option>
+                <option value="TODOS">Todo o histórico</option>
               </select>
             </div>
           </div>
@@ -2004,15 +2021,44 @@ async function chamarLoteMassaComRetry(url, maxTentativas) {
   return ultimaResposta;
 }
 
+// Trava de 30 dias no Rematch em Massa (08/12/2026, pedido do Daniel): o
+// padrão é só leads dos últimos 30 dias; acima disso abre um pop-up e só roda
+// se ele confirmar. O backend também assume 30 quando "dias" não vem.
+function limiteDiasMassaSemAviso() { return 30; }
+var resolverAvisoMassa = null;
+
+function abrirAvisoMassa(rotuloPeriodo) {
+  document.getElementById("avisoMassaTexto").innerHTML =
+    `Você escolheu <strong>${rotuloPeriodo}</strong>. O padrão seguro é rodar só os leads dos últimos 30 dias.`;
+  document.getElementById("avisoMassaFundo").classList.add("aberto");
+  return new Promise((resolve) => { resolverAvisoMassa = resolve; });
+}
+
+function fecharAvisoMassa(confirmou) {
+  document.getElementById("avisoMassaFundo").classList.remove("aberto");
+  if (resolverAvisoMassa) { resolverAvisoMassa(confirmou); resolverAvisoMassa = null; }
+}
+
 async function executarRefreshMatchEmMassa() {
   const feedback = document.getElementById("feedbackRefresh");
+  const seletorPeriodo = document.getElementById("massaPeriodo");
+  const dias = seletorPeriodo.value; // "30" | "60" | "90" | "180" | "TODOS"
+  const rotuloPeriodo = seletorPeriodo.options[seletorPeriodo.selectedIndex].text.replace(" (padrão)", "");
+  if (dias === "TODOS" || Number(dias) > limiteDiasMassaSemAviso()) {
+    const confirmou = await abrirAvisoMassa(rotuloPeriodo);
+    if (!confirmou) {
+      feedback.innerHTML = "Rematch em Massa cancelado. Nada foi processado.";
+      feedback.className = "feedback-refresh erro";
+      return;
+    }
+  }
   // Plataforma (UBR/MOTO/Ambos) e Range de ano (±1 a ±3) — 15/09, a pedido do
   // Daniel. Os dois valem só pra essa execução (não mudam o padrão ±2 usado
   // pelo Rematch automático nem pelo Reprocessar individual).
   const plataforma = document.getElementById("massaPlataforma").value;
   const rangeAno = document.getElementById("massaRangeAno").value;
   const rotuloPlataforma = plataforma === "UBR" ? "USADOSBR" : plataforma === "MOTO" ? "MOTO.COM.BR" : "USADOSBR + MOTO.COM.BR";
-  feedback.innerHTML = `⏳ Reprocessando leads travados (${rotuloPlataforma}, ano ±${rangeAno})...`;
+  feedback.innerHTML = `⏳ Reprocessando leads travados (${rotuloPlataforma}, ano ±${rangeAno}, ${rotuloPeriodo})...`;
   feedback.className = "feedback-refresh processando";
 
   // O backend processa em lotes (pra não estourar o tempo máximo de execução
@@ -2035,7 +2081,8 @@ async function executarRefreshMatchEmMassa() {
     while (true) {
       lotes++;
       const url = `${WEBAPP_URL}?action=refreshMatchEmMassa&token=${encodeURIComponent(DASH_TOKEN)}`
-        + `&plataforma=${encodeURIComponent(plataforma)}&rangeAno=${encodeURIComponent(rangeAno)}&offset=${encodeURIComponent(offset)}`;
+        + `&plataforma=${encodeURIComponent(plataforma)}&rangeAno=${encodeURIComponent(rangeAno)}`
+        + `&dias=${encodeURIComponent(dias)}&offset=${encodeURIComponent(offset)}`;
       const data = await chamarLoteMassaComRetry(url, 3);
 
       if (!data.sucesso) {
@@ -2052,7 +2099,7 @@ async function executarRefreshMatchEmMassa() {
       const restantes = data.restantes || 0;
       if (restantes > 0) {
         offset = data.proximoOffset || 0;
-        feedback.innerHTML = `⏳ Processados ${totalSucesso + totalSemMatch} até agora (${rotuloPlataforma}, ano ±${rangeAno}), ainda restam ~${restantes}... continuando`;
+        feedback.innerHTML = `⏳ Processados ${totalSucesso + totalSemMatch} até agora (${rotuloPlataforma}, ano ±${rangeAno}, ${rotuloPeriodo}), ainda restam ~${restantes}... continuando`;
         continue; // próximo lote
       }
       break;
@@ -2060,7 +2107,7 @@ async function executarRefreshMatchEmMassa() {
 
     const detalhes = todosDetalhes.map(r => `<li>${r.protocolo}: ${r.resultado}</li>`).join("");
     feedback.innerHTML =
-      `✅ ${totalSucesso} com novo match, ${totalSemMatch} sem candidato ainda (${rotuloPlataforma}, ano ±${rangeAno})` +
+      `✅ ${totalSucesso} com novo match, ${totalSemMatch} sem candidato ainda (${rotuloPlataforma}, ano ±${rangeAno}, ${rotuloPeriodo})` +
       (lotes > 1 ? ` (em ${lotes} lotes)` : "") +
       (detalhes ? `<ul>${detalhes}</ul>` : "");
     feedback.className = "feedback-refresh sucesso";
@@ -2267,5 +2314,16 @@ setInterval(carregar, 5 * 60 * 1000);
 iniciarFiltrosSite();
 carregar();
 </script>
+        <div id="avisoMassaFundo" class="aviso-massa-fundo" role="dialog" aria-modal="true" aria-labelledby="avisoMassaTitulo">
+          <div class="aviso-massa">
+            <h4 id="avisoMassaTitulo">⚠️ Período acima de 30 dias</h4>
+            <p id="avisoMassaTexto"></p>
+            <p>Leads antigos podem já ter comprado, desistido ou sido atendidos por outra loja. Reenviar para eles pode gerar contato indevido.</p>
+            <div class="acoes">
+              <button class="btn secundario" onclick="fecharAvisoMassa(false)">Cancelar</button>
+              <button class="btn massa" onclick="fecharAvisoMassa(true)">Sim, rodar mesmo assim</button>
+            </div>
+          </div>
+        </div>
 </body>
 </html>
