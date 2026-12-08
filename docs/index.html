@@ -462,6 +462,112 @@
   .sub-abas button.ativo { background:var(--azul-profundo); color:#ffffff; }
   .sub-abas button:hover:not(.ativo) { background:#eef3f8; color:var(--azul-profundo); }
   .ger-oculto { display:none !important; }
+
+  /* Contraste (08/12/2026): nenhum texto abaixo de 4,5:1 no tema claro */
+  :root { --muted:#4f6175; --green-deep:#007a3d; }
+  .exec-delta small { opacity:1; }
+  .exec-delta.ruim { color:#b42a30; }
+  .creditos-mapa { opacity:1; color:var(--muted); }
+  .tooltip-mapa { background:#ffffff !important; color:var(--azul-profundo) !important; border:1px solid var(--panel-border) !important; box-shadow:0 8px 24px rgba(10,39,65,.18) !important; }
+  .tooltip-mapa b { color:var(--azul-profundo) !important; }
+  .prio-tabela tr.desligada td { opacity:1; color:var(--muted); }
+  .prio-aguardando { color:var(--muted); }
+  .prio-pill.p1 { color:#007a3d; }
+  .prio-pill.p2 { color:#0a5f7d; }
+  .prio-remover { color:#b42a30; }
+  .exec-funil td[style*="green-deep"] { color:#007a3d !important; }
+
+
+  /* ===== Visão executiva (08/12/2026) ===== */
+  #stats { display:none; } /* substituído pelos cards da visão executiva */
+  .exec { margin-bottom:22px; }
+  .exec-barra { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center; background:#ffffff; border:1px solid var(--panel-border);
+    border-radius:var(--radius); padding:12px 16px; box-shadow:var(--sombra); }
+  .exec-grupo { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .exec-rot { font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .exec-barra select, .exec-datas input { padding:7px 10px; font-size:13px; }
+  .exec-datas { display:inline-flex; align-items:center; gap:6px; color:var(--muted); }
+  .exec .toggle-tipo button { padding:6px 12px; font-size:12.5px; }
+  .exec-legenda { margin:10px 4px 12px; font-size:12.5px; color:var(--muted); }
+  .exec-legenda b { color:var(--azul-profundo); }
+  .exec-alertas { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .exec-alerta { display:flex; gap:10px; align-items:flex-start; padding:10px 14px; border-radius:14px; font-size:13px; line-height:1.45;
+    background:#ffffff; border:1px solid var(--panel-border); border-left-width:4px; }
+  .exec-alerta.aviso { border-left-color:#f0a020; background:#fffaf0; }
+  .exec-alerta.critico { border-left-color:var(--red); background:#fff5f5; }
+  .exec-alerta.bom { border-left-color:var(--verde-br); background:#f2fcf6; }
+  .exec-alerta.info { border-left-color:var(--blue); }
+  .exec-alerta .ic { font-size:15px; line-height:1.3; }
+  .exec-bloco { margin-bottom:16px; }
+  .exec-titulo { font-family:"Barlow Semi Condensed", "Barlow", sans-serif; font-weight:700; font-size:15px; color:var(--azul-profundo); margin:0 4px 8px; }
+  .exec-titulo span { font-family:"Barlow", sans-serif; font-weight:400; font-size:12.5px; color:var(--muted); }
+  .exec-cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; }
+  .exec-card { text-align:left; background:#ffffff; border:1px solid var(--panel-border); border-radius:var(--radius); padding:14px 16px; box-shadow:var(--sombra); position:relative; overflow:hidden; }
+  .exec-card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--panel-border); }
+  .exec-card.bom::before { background:var(--verde-br); }
+  .exec-card.ruim::before { background:var(--red); }
+  .exec-card .rot { font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .exec-card .val { font-family:"Barlow Condensed", "Barlow", sans-serif; font-weight:700; font-size:32px; line-height:1.15; color:var(--azul-profundo); margin:4px 0 2px; }
+  .exec-card .sub { font-size:12px; color:var(--muted); }
+  .exec-delta { display:inline-flex; align-items:center; gap:4px; margin-top:6px; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+  .exec-delta.bom { background:rgba(0,200,95,.13); color:var(--green-deep); }
+  .exec-delta.ruim { background:rgba(229,72,77,.12); color:#b42a30; }
+  .exec-delta.neutro { background:#eef3f8; color:var(--muted); }
+  .exec-delta small { font-weight:500; }
+  .exec-funis { display:grid; grid-template-columns:repeat(auto-fit, minmax(380px, 1fr)); gap:14px; }
+  .exec-funil { background:#ffffff; border:1px solid var(--panel-border); border-radius:var(--radius); padding:14px 16px; box-shadow:var(--sombra); }
+  .exec-funil h4 { margin:0 0 10px; font-family:"Barlow Semi Condensed", "Barlow", sans-serif; font-weight:700; font-size:15px; color:var(--azul-profundo); }
+  .exec-funil table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  .exec-funil th { text-align:right; font-size:11px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); font-weight:700; padding:4px 6px 8px; }
+  .exec-funil th:first-child, .exec-funil td:first-child { text-align:left; }
+  .exec-funil td { padding:8px 6px; border-top:1px solid var(--panel-border); text-align:right; color:var(--azul-profundo); }
+  .exec-funil td .conv { display:block; font-size:11px; color:var(--muted); }
+  .exec-funil .barra-funil { height:6px; border-radius:6px; background:#eef3f8; margin-top:5px; overflow:hidden; }
+  .exec-funil .barra-funil span { display:block; height:100%; background:var(--verde-br); border-radius:6px; }
+  .exec-funil .barra-funil.ant span { background:#9fb3c8; }
+
+  /* ===== Lojas prioritárias — versão clean (08/12/2026) ===== */
+  .pc-card { padding:22px 24px 18px; }
+  .pc-cab { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .pc-cab h3 { margin:0; font-size:20px; }
+  .pc-cab p { margin:4px 0 0; font-size:13px; color:var(--muted); }
+  .pc-link { border:none; background:none; padding:0; color:var(--blue); font:inherit; font-size:13px; cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+  .pc-como { margin-top:10px; max-width:640px; padding:10px 12px; border-radius:12px; background:#f3f6fa; font-size:12.5px; line-height:1.6; color:var(--muted); }
+  .pc-chave { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); }
+  .pc-aviso { margin:-6px 0 14px; padding:8px 12px; border-radius:10px; background:#fffaf0; border-left:4px solid #f0a020; font-size:13px; color:#7a4b00; }
+  .pc-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; }
+  .pc-grupo { border:1px solid var(--panel-border); border-radius:16px; padding:16px 16px 12px; background:#ffffff; }
+  .pc-gt { display:flex; justify-content:space-between; align-items:center; }
+  .pc-gt b { font-family:"Barlow Semi Condensed", "Barlow", sans-serif; font-size:16px; font-weight:700; color:var(--azul-profundo); }
+  .pc-tag { font-size:11.5px; font-weight:700; padding:2px 10px; border-radius:999px; }
+  .pc-g1 .pc-tag { background:rgba(0,200,95,.14); color:#007a3d; }
+  .pc-g2 .pc-tag { background:rgba(14,127,166,.13); color:#0a5f7d; }
+  .pc-gd { font-size:12.5px; color:var(--muted); margin:2px 0 10px; }
+  .pc-item { display:flex; align-items:center; gap:10px; padding:10px 2px; border-top:1px solid var(--panel-border); }
+  .pc-item .pc-n { flex:1; min-width:0; }
+  .pc-item .pc-n div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pc-item .pc-nome { font-weight:600; color:var(--azul-profundo); }
+  .pc-item .pc-m { font-size:12px; color:var(--muted); }
+  .pc-item.pausada .pc-nome { color:var(--muted); font-weight:500; }
+  .pc-pausa { font-size:11px; font-weight:700; padding:1px 8px; border-radius:999px; background:#eef3f8; color:var(--muted); margin-left:6px; }
+  .pc-vazio { font-size:13px; color:var(--muted); padding:12px 2px; border-top:1px solid var(--panel-border); }
+  .pc-mais-wrap { position:relative; }
+  .pc-mais { border:none; background:transparent; color:var(--muted); cursor:pointer; font-size:18px; line-height:1; padding:3px 8px; border-radius:8px; }
+  .pc-mais:hover { background:#eef3f8; color:var(--azul-profundo); }
+  .pc-menu { display:none; position:absolute; right:0; top:30px; z-index:20; min-width:200px; background:#ffffff; border:1px solid var(--panel-border); border-radius:12px; padding:4px; box-shadow:0 10px 30px rgba(10,39,65,.15); }
+  .pc-menu.aberto { display:block; }
+  .pc-menu button { display:block; width:100%; text-align:left; border:none; background:transparent; padding:8px 10px; border-radius:8px; font:inherit; font-size:13px; color:var(--azul-profundo); cursor:pointer; }
+  .pc-menu button:hover { background:#eef3f8; }
+  .pc-menu button.pc-rem { color:#b42a30; }
+  .pc-add { display:flex; gap:6px; margin-top:10px; }
+  .pc-add input { flex:1; min-width:0; height:34px; padding:0 10px; font-size:13px; }
+  .pc-add button { border:none; background:var(--azul-profundo); color:#fff; border-radius:10px; padding:0 14px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  .pc-rod { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px; font-size:12.5px; color:var(--muted); }
+  .pc-salvar { position:sticky; bottom:12px; margin-top:14px; padding:10px 14px; border-radius:14px; background:var(--azul-profundo); color:#fff; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13px; box-shadow:0 10px 30px rgba(10,39,65,.25); }
+  .pc-salvar #prioPendente { margin-right:auto; font-weight:600; color:#fff; }
+  .pc-salvar input { height:32px; border-radius:8px; border:none; padding:0 10px; font-size:13px; width:170px; color:var(--azul-profundo); }
+  .pc-ok { background:var(--verde-br); color:var(--azul-profundo); border:none; border-radius:9px; padding:7px 16px; font:inherit; font-weight:700; cursor:pointer; }
+  .pc-desc { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.55); border-radius:9px; padding:6px 12px; font:inherit; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -488,7 +594,7 @@
       <div class="aba" data-pagina="resumo">Resumo do funil</div>
       <div class="aba" data-pagina="site">Leads Aprovados - UBR</div>
       <div class="aba" data-pagina="faixaetaria">Faixa Etária</div>
-      <div class="aba" data-pagina="gerencial">Gerencial Lead</div>
+      <div class="aba" data-pagina="gerencial">Operação</div>
     </div>
 
     <div class="pagina ativa" id="pagina-geral">
@@ -567,6 +673,51 @@
         <button class="btn secundario" id="btnLimpar">Limpar filtros</button>
         <button class="btn" id="btnCsv">Baixar CSV (filtrado)</button>
       </div>
+
+      <!-- Visão executiva (08/12/2026): período + comparação, cards com tendência, funil comparativo e alertas -->
+      <section class="exec" id="painelExecutivo" aria-label="Visão executiva">
+        <div class="exec-barra">
+          <div class="exec-grupo">
+            <span class="exec-rot">Período</span>
+            <div class="toggle-tipo" id="execPresets" role="group" aria-label="Período">
+              <button type="button" data-preset="mes" class="ativo">Mês atual</button>
+              <button type="button" data-preset="7">7 dias</button>
+              <button type="button" data-preset="30">30 dias</button>
+              <button type="button" data-preset="pers">Personalizado</button>
+            </div>
+            <span class="exec-datas" id="execDatas" style="display:none;">
+              <input type="date" id="execDe" aria-label="Data início"> <span>→</span> <input type="date" id="execAte" aria-label="Data fim">
+            </span>
+          </div>
+          <div class="exec-grupo">
+            <span class="exec-rot">Comparar com</span>
+            <select id="execComparar" aria-label="Comparar com">
+              <option value="mesAnterior">Mesmo período do mês anterior</option>
+              <option value="anterior">Período imediatamente anterior</option>
+              <option value="mesInteiro">Mês anterior inteiro</option>
+            </select>
+          </div>
+          <div class="exec-grupo">
+            <span class="exec-rot">Jornada</span>
+            <div class="toggle-tipo" id="execJornada" role="group" aria-label="Jornada">
+              <button type="button" data-jornada="receptivo">Receptivo</button>
+              <button type="button" data-jornada="ativo">Ativo</button>
+              <button type="button" data-jornada="ambos" class="ativo">Ambos</button>
+            </div>
+          </div>
+        </div>
+        <div class="exec-legenda" id="execLegenda"></div>
+        <div class="exec-alertas" id="execAlertas"></div>
+        <div class="exec-bloco" id="execBlocoReceptivo">
+          <div class="exec-titulo">Receptivo <span>· leads do WhatsApp (filtros da lateral valem aqui)</span></div>
+          <div class="exec-cards" id="execCardsReceptivo"></div>
+        </div>
+        <div class="exec-bloco" id="execBlocoAtivo">
+          <div class="exec-titulo">Ativo <span>· simulação de crédito no site</span></div>
+          <div class="exec-cards" id="execCardsAtivo"></div>
+        </div>
+        <div class="exec-funis" id="execFunis"></div>
+      </section>
 
       <div class="grid" id="stats"></div>
 
@@ -724,83 +875,53 @@
     </div>
 
     <div class="pagina" id="pagina-gerencial">
-      <!-- Lojas prioritárias no match — prioridade por loja (08/12/2026) -->
-      <div class="card-refresh-match card-prioridade" id="cardPrioridade">
-        <h3>
-          <span>⭐ Lojas prioritárias no match</span>
-          <span class="prio-chave">Prioridades ligadas (geral)
+      <!-- Lojas prioritárias — versão clean (08/12/2026): dois grupos; estar no grupo = ter a prioridade -->
+      <div class="card-refresh-match pc-card" id="cardPrioridade">
+        <div class="pc-cab">
+          <div>
+            <h3>Lojas prioritárias</h3>
+            <p>Quem leva o lead quando mais de uma loja atende o cliente. <button type="button" class="pc-link" id="prioComoBtn" aria-expanded="false">Como funciona</button></p>
+            <div class="pc-como" id="prioComo" style="display:none;">
+              A prioridade só escolhe entre lojas que já passaram nas regras do match (marca, modelo, ano, DDD e, no Ativo, a faixa de valor).
+              Ordem: <b>Acima de todos</b> → Credicarro → <b>Pós Credicarro</b> → demais lojas. Vale para o Rematch Receptivo e para o match do Ativo.
+              Loja pausada, ou chave geral desligada, fica sem prioridade.
+            </div>
+          </div>
+          <span class="pc-chave">Prioridades ligadas
             <button type="button" class="prio-sw on" id="prioGeral" aria-label="Chave geral das prioridades" aria-pressed="true"></button>
           </span>
-        </h3>
-        <p>
-          A prioridade só escolhe entre lojas que já passaram nas regras do match (marca, modelo, ano,
-          DDD e faixa de valor no Ativo). Vale para o Rematch Receptivo e para o match do Ativo.
-          Loja em OFF, ou chave geral desligada, fica sem prioridade (a Credicarro continua valendo).
-        </p>
-        <div class="prio-ordem">Ordem:
-          <span class="prio-pill p1">1 Acima de todos</span> →
-          <span class="prio-pill cred">Credicarro</span> →
-          <span class="prio-pill p2">2 Pós Credicarro</span> →
-          <span class="prio-pill p3">3 Padrão e demais lojas</span>
-          <span id="prioAvisoGeral" class="prio-pendente" style="display:none;">Chave geral desligada: nenhuma prioridade de loja está valendo.</span>
         </div>
-
-        <div class="prio-linha">
-          <input type="text" id="prioNovoId" placeholder="ID loja" style="width:120px;">
-          <select id="prioNovoPrio">
-            <option value="1">1 Acima de todos</option>
-            <option value="2" selected>2 Pós Credicarro</option>
-            <option value="3">3 Padrão</option>
-          </select>
-          <button type="button" class="btn refresh" id="prioAdicionar">+ Adicionar</button>
-          <button type="button" class="btn secundario" id="prioSubirCsvBtn">⬆ Subir CSV</button>
+        <div class="pc-aviso" id="prioAvisoGeral" style="display:none;">Chave geral desligada: nenhuma prioridade de loja está valendo agora.</div>
+        <div class="pc-grid">
+          <div class="pc-grupo pc-g1">
+            <div class="pc-gt"><b>Acima de todos</b><span class="pc-tag" id="prioConta1"></span></div>
+            <div class="pc-gd">Vencem até a Credicarro</div>
+            <div id="prioLista1"></div>
+            <div class="pc-add"><input type="text" id="prioAdd1" placeholder="Colar ID(s) da loja" aria-label="IDs para Acima de todos"><button type="button" data-prio-add="1">Adicionar</button></div>
+          </div>
+          <div class="pc-grupo pc-g2">
+            <div class="pc-gt"><b>Pós Credicarro</b><span class="pc-tag" id="prioConta2"></span></div>
+            <div class="pc-gd">Logo depois da Credicarro</div>
+            <div id="prioLista2"></div>
+            <div class="pc-add"><input type="text" id="prioAdd2" placeholder="Colar ID(s) da loja" aria-label="IDs para Pós Credicarro"><button type="button" data-prio-add="2">Adicionar</button></div>
+          </div>
+        </div>
+        <div class="pc-rod">
+          <span>Lojas fora dos grupos seguem a regra padrão.</span>
+          <span>
+            <button type="button" class="pc-link" id="prioSubirCsvBtn">Subir CSV</button> ·
+            <button type="button" class="pc-link" id="prioBaixarModelo">Baixar modelo</button> ·
+            <button type="button" class="pc-link" id="prioVerHist">Ver histórico</button>
+          </span>
           <input type="file" id="prioSubirCsv" accept=".csv,text/csv" style="display:none">
-          <button type="button" class="btn secundario" id="prioBaixarModelo">⬇ Modelo CSV</button>
-          <input type="text" id="prioQuem" placeholder="Seu nome (vai no histórico)" style="margin-left:auto; width:200px;">
-        </div>
-        <div class="prio-dica">
-          Obrigatórios: ID da loja e prioridade (1, 2 ou 3). Nome, CNPJ, plataforma e grupo o sistema completa
-          quando tiver a informação; o que você digitar nunca é trocado.
-        </div>
-
-        <div class="prio-filtros">
-          <input type="text" id="prioBusca" placeholder="Buscar por ID, nome, CNPJ ou grupo">
-          <select id="prioFiltroPrio"><option value="">Todas as prioridades</option><option value="1">1 Acima de todos</option><option value="2">2 Pós Credicarro</option><option value="3">3 Padrão</option></select>
-          <select id="prioFiltroOn"><option value="">ON e OFF</option><option value="on">Só ON</option><option value="off">Só OFF</option></select>
-          <select id="prioFiltroPlat"><option value="">Todas as plataformas</option><option value="UBR">UBR</option><option value="Moto">Moto</option><option value="-">Sem plataforma</option></select>
-          <select id="prioFiltroGrupo"><option value="">Todos os grupos</option></select>
-        </div>
-
-        <div class="prio-massa">
-          <span id="prioSelTxt">0 selecionadas</span>
-          <select id="prioMassaPrio" aria-label="Mudar prioridade das selecionadas">
-            <option value="">Mudar prioridade para...</option>
-            <option value="1">1 Acima de todos</option>
-            <option value="2">2 Pós Credicarro</option>
-            <option value="3">3 Padrão</option>
-          </select>
-          <button type="button" class="btn secundario" id="prioMassaOn">Ligar</button>
-          <button type="button" class="btn secundario" id="prioMassaOff">Desligar</button>
-          <button type="button" class="btn secundario" id="prioMassaRemover">Remover</button>
-          <button type="button" class="btn secundario" id="prioMassaLimpar">Limpar seleção</button>
-        </div>
-
-        <div class="prio-tabela-wrap">
-          <table class="prio-tabela">
-            <thead><tr>
-              <th><input type="checkbox" id="prioSelTodas" aria-label="Selecionar todas as lojas filtradas"></th>
-              <th>ID loja</th><th>Nome loja</th><th>CNPJ</th><th>UBR/Moto</th><th>Grupo</th>
-              <th>Prioridade</th><th>ON/OFF</th><th title="Leads enviados à loja: total / últimos 30 dias">Leads</th><th></th>
-            </tr></thead>
-            <tbody id="prioTbody"></tbody>
-          </table>
-        </div>
-        <div class="prio-rodape">
-          <span class="contagem" id="prioContagem"></span>
-          <span id="prioPendente" class="prio-pendente" style="display:none;">Alterações não salvas</span>
-          <button type="button" class="btn refresh" id="prioSalvar">💾 Salvar alterações</button>
         </div>
         <div id="feedbackPrioridade" class="feedback-refresh"></div>
+        <div class="pc-salvar" id="prioBarraSalvar" style="display:none;">
+          <span id="prioPendente">Alterações não salvas</span>
+          <input type="text" id="prioQuem" placeholder="Seu nome" aria-label="Seu nome (vai no histórico)">
+          <button type="button" class="pc-desc" id="prioDescartar">Descartar</button>
+          <button type="button" class="pc-ok" id="prioSalvar">Salvar</button>
+        </div>
       </div>
 
       <div class="card-refresh-match" id="cardPrioridadeHist">
@@ -1011,7 +1132,9 @@ function cor(i) {
   // Paleta categórica derivada da marca (Manual básico das marcas), ajustada em
   // OKLCH para o modo escuro do dash e validada com scripts/validate_palette.js
   // (bandas de luminância/croma + separação CVD adjacente — todas PASS).
-  const p = ["#00a840","#256bb1","#00a198","#9f8b00","#0080b0","#4aa300"];
+  // 08/12/2026: paleta do manual da marca para o tema claro (Verde Br, Azul
+  // médio, Turquesa, Azul aberto, Azul Profundo e um verde claro de apoio).
+  const p = ["#00c85f","#11487d","#38c7bd","#0e7fa6","#0a2741","#7fd6a3"];
   return p[i % p.length];
 }
 
@@ -1320,6 +1443,7 @@ function renderTudo() {
   renderResumoFunil();
   renderSite();
   renderFaixaEtaria();
+  renderExecutivo();
 }
 
 // ---------- Faixa etária do veículo (23/09) ----------
@@ -2431,7 +2555,8 @@ function gravarQuemPrio(v) { try { localStorage.setItem("gringoPrioQuem", v); } 
 
 function marcarPrioSujo(sujo) {
   PRIO.sujo = sujo;
-  document.getElementById("prioPendente").style.display = sujo ? "" : "none";
+  const barra = document.getElementById("prioBarraSalvar");
+  if (barra) barra.style.display = sujo ? "" : "none";
 }
 function feedbackPrio(html, classe) {
   const f = document.getElementById("feedbackPrioridade");
@@ -2463,72 +2588,48 @@ async function carregarPrioridade(forcar) {
     marcarPrioSujo(false);
     renderPrioridade();
     renderHistoricoPrio();
+    if (typeof renderExecutivo === "function") renderExecutivo();
   } catch (e) {
     feedbackPrio(`❌ Não consegui carregar as lojas prioritárias: ${escHtmlPrio(e.message)}. O backend novo já foi publicado?`, "erro");
   }
 }
 
-function lojasPrioFiltradas() {
-  const busca = document.getElementById("prioBusca").value.trim().toLowerCase();
-  const fp = document.getElementById("prioFiltroPrio").value;
-  const fo = document.getElementById("prioFiltroOn").value;
-  const fpl = document.getElementById("prioFiltroPlat").value;
-  const fg = document.getElementById("prioFiltroGrupo").value;
-  return PRIO.lojas.filter((l) =>
-    (!busca || (l.id + " " + l.nome + " " + l.cnpj + " " + l.grupo).toLowerCase().indexOf(busca) >= 0) &&
-    (!fp || l.prioridade === fp) &&
-    (!fo || (fo === "on") === l.on) &&
-    (!fpl || (fpl === "-" ? !l.plataforma : l.plataforma === fpl)) &&
-    (!fg || l.grupo === fg));
-}
-
-function celulaAutoPrio(l, campo, valorHtml) {
-  if (!valorHtml) return '<span class="prio-aguardando">—</span>';
-  return valorHtml + (l.auto[campo] ? '<span class="prio-auto" title="Preenchido automaticamente">(auto)</span>' : "");
+// Versão clean (08/12/2026): dois grupos. Estar no grupo "Acima de todos" =
+// prioridade 1; em "Pós Credicarro" = prioridade 2. Fora dos grupos = padrão.
+function itemLojaPrio(l) {
+  const i = PRIO.lojas.indexOf(l);
+  const r = PRIO.resumo[l.id];
+  const partes = ["ID " + escHtmlPrio(l.id)];
+  if (l.plataforma) partes.push(escHtmlPrio(l.plataforma));
+  if (l.grupo && l.grupo !== "-") partes.push(escHtmlPrio(l.grupo));
+  partes.push(r ? `${r.ult30} leads/30d` : "0 leads/30d");
+  const outro = l.prioridade === "1" ? "Pós Credicarro" : "Acima de todos";
+  return `<div class="pc-item ${l.on ? "" : "pausada"}">` +
+    `<div class="pc-n"><div class="pc-nome">${escHtmlPrio(l.nome || "Loja " + l.id)}${l.on ? "" : '<span class="pc-pausa">pausada</span>'}</div>` +
+    `<div class="pc-m">${partes.join(" · ")}${l.nome ? "" : " · nome completado ao salvar"}</div></div>` +
+    `<div class="pc-mais-wrap"><button type="button" class="pc-mais" data-prio-menu="${i}" aria-haspopup="true" aria-label="Opções da loja ${escHtmlPrio(l.nome || l.id)}">⋯</button>` +
+    `<div class="pc-menu" id="prioMenu${i}">` +
+    `<button type="button" data-prio-acao="mover" data-i="${i}">Mover para ${outro}</button>` +
+    `<button type="button" data-prio-acao="pausa" data-i="${i}">${l.on ? "Pausar" : "Reativar"}</button>` +
+    `<button type="button" class="pc-rem" data-prio-acao="remover" data-i="${i}">Remover</button>` +
+    `</div></div></div>`;
 }
 
 function renderPrioridade() {
   const sw = document.getElementById("prioGeral");
+  if (!sw) return;
   sw.classList.toggle("on", PRIO.ligado);
   sw.setAttribute("aria-pressed", PRIO.ligado ? "true" : "false");
   document.getElementById("prioAvisoGeral").style.display = PRIO.ligado ? "none" : "";
-
-  const selGrupo = document.getElementById("prioFiltroGrupo");
-  const atualGrupo = selGrupo.value;
-  const grupos = [...new Set(PRIO.lojas.map((l) => l.grupo).filter((g) => g && g !== "-"))].sort();
-  selGrupo.innerHTML = '<option value="">Todos os grupos</option>' + grupos.map((g) => `<option value="${escHtmlPrio(g)}">${escHtmlPrio(g)}</option>`).join("");
-  if (grupos.indexOf(atualGrupo) >= 0) selGrupo.value = atualGrupo;
-
-  const vis = lojasPrioFiltradas();
-  const opcoes = (v) => ["1", "2", "3"].map((p) => `<option value="${p}" ${v === p ? "selected" : ""}>${PRIO_ROTULO[p]}</option>`).join("");
-  document.getElementById("prioTbody").innerHTML = vis.length === 0
-    ? `<tr><td colspan="10" class="vazio">${PRIO.lojas.length === 0 ? "Nenhuma loja cadastrada. Adicione pelo ID ou suba um CSV." : "Nenhuma loja com esses filtros."}</td></tr>`
-    : vis.map((l) => {
-        const i = PRIO.lojas.indexOf(l);
-        const r = PRIO.resumo[l.id];
-        const leads = r ? `<span title="Último: ${escHtmlPrio(r.ultima || "-")}">${r.total} / ${r.ult30}</span>` : '<span class="prio-aguardando">0</span>';
-        const nome = l.nome ? celulaAutoPrio(l, "nome", escHtmlPrio(l.nome)) : '<span class="prio-aguardando">aguardando dados</span>';
-        return `<tr class="${l.on && PRIO.ligado ? "" : "desligada"}">` +
-          `<td class="prio-sempre"><input type="checkbox" data-prio-sel="${i}" ${l.sel ? "checked" : ""} aria-label="Selecionar loja ${escHtmlPrio(l.id)}"></td>` +
-          `<td>${escHtmlPrio(l.id)}</td><td>${nome}</td>` +
-          `<td>${celulaAutoPrio(l, "cnpj", escHtmlPrio(l.cnpj))}</td>` +
-          `<td>${celulaAutoPrio(l, "plataforma", escHtmlPrio(l.plataforma))}</td>` +
-          `<td>${l.grupo === "-" ? "-" : celulaAutoPrio(l, "grupo", escHtmlPrio(l.grupo))}</td>` +
-          `<td class="prio-sempre"><select data-prio-prio="${i}" aria-label="Prioridade da loja ${escHtmlPrio(l.id)}">${opcoes(l.prioridade)}</select></td>` +
-          `<td class="prio-sempre"><button type="button" class="prio-sw ${l.on ? "on" : ""}" data-prio-on="${i}" aria-pressed="${l.on}" aria-label="ON/OFF da loja ${escHtmlPrio(l.id)}"></button></td>` +
-          `<td>${leads}</td>` +
-          `<td class="prio-sempre"><button type="button" class="prio-remover" data-prio-remover="${i}" title="Remover loja" aria-label="Remover loja ${escHtmlPrio(l.id)}">✕</button></td></tr>`;
-      }).join("");
-
-  const nSel = PRIO.lojas.filter((l) => l.sel).length;
-  document.getElementById("prioSelTxt").textContent = nSel === 1 ? "1 selecionada" : `${nSel} selecionadas`;
-  const todas = document.getElementById("prioSelTodas");
-  todas.checked = vis.length > 0 && vis.every((l) => l.sel);
-  todas.indeterminate = !todas.checked && vis.some((l) => l.sel);
-  const cont = { "1": 0, "2": 0, "3": 0 };
-  PRIO.lojas.forEach((l) => { if (l.on) cont[l.prioridade]++; });
-  document.getElementById("prioContagem").textContent =
-    `${vis.length} de ${PRIO.lojas.length} loja(s) · ON: ${cont["1"]} na 1, ${cont["2"]} na 2, ${cont["3"]} na 3`;
+  ["1", "2"].forEach((p) => {
+    const lojas = PRIO.lojas.filter((l) => l.prioridade === p);
+    document.getElementById("prioLista" + p).innerHTML = lojas.length
+      ? lojas.map(itemLojaPrio).join("")
+      : '<div class="pc-vazio">Nenhuma loja aqui ainda. Cole um ou mais IDs abaixo.</div>';
+    const ativas = lojas.filter((l) => l.on).length;
+    document.getElementById("prioConta" + p).textContent =
+      lojas.length === 0 ? "vazio" : ativas === lojas.length ? `${lojas.length} loja${lojas.length > 1 ? "s" : ""}` : `${ativas} de ${lojas.length} ativas`;
+  });
 }
 
 function renderHistoricoPrio() {
@@ -2666,7 +2767,7 @@ function removerLojasPrio(indices, origem) {
 async function salvarPrioridade() {
   const quem = document.getElementById("prioQuem").value.trim();
   if (!quem) {
-    feedbackPrio("⚠️ Preencha seu nome (campo ao lado do Modelo CSV) para o histórico saber quem alterou.", "erro");
+    feedbackPrio("⚠️ Preencha seu nome na barra de salvar, para o histórico saber quem alterou.", "erro");
     document.getElementById("prioQuem").focus();
     return;
   }
@@ -2698,67 +2799,67 @@ async function salvarPrioridade() {
 
 (function ligarPrioridade() {
   const $ = (id) => document.getElementById(id);
+  if (!$("cardPrioridade")) return;
   $("prioQuem").value = lerQuemPrio();
   $("prioQuem").addEventListener("change", () => gravarQuemPrio($("prioQuem").value.trim()));
-  $("prioGeral").addEventListener("click", () => { PRIO.ligado = !PRIO.ligado; marcarPrioSujo(true); renderPrioridade(); });
-  ["prioBusca"].forEach((id) => $(id).addEventListener("input", renderPrioridade));
-  ["prioFiltroPrio", "prioFiltroOn", "prioFiltroPlat", "prioFiltroGrupo"].forEach((id) => $(id).addEventListener("change", renderPrioridade));
-
-  $("cardPrioridade").addEventListener("change", (e) => {
-    const t = e.target;
-    const iSel = t.getAttribute("data-prio-sel"), iPrio = t.getAttribute("data-prio-prio");
-    if (iSel !== null && PRIO.lojas[iSel]) { PRIO.lojas[iSel].sel = t.checked; renderPrioridade(); }
-    if (iPrio !== null && PRIO.lojas[iPrio]) { PRIO.lojas[iPrio].prioridade = t.value; PRIO.lojas[iPrio].origem = "Manual"; marcarPrioSujo(true); renderPrioridade(); }
-    if (t.id === "prioSelTodas") { const vis = lojasPrioFiltradas(); vis.forEach((l) => (l.sel = t.checked)); renderPrioridade(); }
-    if (t.id === "prioMassaPrio" && t.value) {
-      const sel = PRIO.lojas.filter((l) => l.sel);
-      if (!sel.length) { feedbackPrio("⚠️ Marque pelo menos uma loja na tabela.", "erro"); t.value = ""; return; }
-      sel.forEach((l) => { l.prioridade = t.value; l.origem = "Massa"; });
-      feedbackPrio(`${sel.length} loja(s) passaram para ${PRIO_ROTULO[t.value]}. Clique em <strong>Salvar alterações</strong>.`, "processando");
-      t.value = ""; marcarPrioSujo(true); renderPrioridade();
-    }
+  $("prioComoBtn").addEventListener("click", () => {
+    const aberto = $("prioComo").style.display === "none";
+    $("prioComo").style.display = aberto ? "" : "none";
+    $("prioComoBtn").setAttribute("aria-expanded", aberto ? "true" : "false");
   });
-  $("cardPrioridade").addEventListener("click", (e) => {
+  $("prioGeral").addEventListener("click", () => { PRIO.ligado = !PRIO.ligado; marcarPrioSujo(true); renderPrioridade(); });
+
+  const fecharMenus = () => document.querySelectorAll(".pc-menu.aberto").forEach((m) => m.classList.remove("aberto"));
+  document.addEventListener("click", (e) => { if (!e.target.closest(".pc-mais-wrap")) fecharMenus(); });
+  $("cardPrioridade").addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    const iOn = b.getAttribute("data-prio-on"), iRem = b.getAttribute("data-prio-remover");
-    if (iOn !== null && PRIO.lojas[iOn]) { const l = PRIO.lojas[iOn]; l.on = !l.on; l.origem = "Manual"; marcarPrioSujo(true); renderPrioridade(); }
-    if (iRem !== null && PRIO.lojas[iRem]) { removerLojasPrio([Number(iRem)], "Manual"); marcarPrioSujo(true); renderPrioridade(); }
-    if (b.id === "prioMassaOn" || b.id === "prioMassaOff") {
-      const sel = PRIO.lojas.filter((l) => l.sel);
-      if (!sel.length) { feedbackPrio("⚠️ Marque pelo menos uma loja na tabela.", "erro"); return; }
-      sel.forEach((l) => { l.on = b.id === "prioMassaOn"; l.origem = "Massa"; });
-      feedbackPrio(`${sel.length} loja(s) ${b.id === "prioMassaOn" ? "ligadas" : "desligadas"}. Clique em <strong>Salvar alterações</strong>.`, "processando");
-      marcarPrioSujo(true); renderPrioridade();
+    if (b.hasAttribute("data-prio-menu")) {
+      const m = $("prioMenu" + b.getAttribute("data-prio-menu"));
+      const abrir = !m.classList.contains("aberto");
+      fecharMenus();
+      if (abrir) m.classList.add("aberto");
+      return;
     }
-    if (b.id === "prioMassaRemover") {
-      const idx = PRIO.lojas.map((l, i) => (l.sel ? i : -1)).filter((i) => i >= 0);
-      if (!idx.length) { feedbackPrio("⚠️ Marque pelo menos uma loja na tabela.", "erro"); return; }
-      removerLojasPrio(idx, "Massa");
-      feedbackPrio(`${idx.length} loja(s) removidas da lista. Clique em <strong>Salvar alterações</strong> para confirmar.`, "processando");
+    if (b.hasAttribute("data-prio-acao")) {
+      const l = PRIO.lojas[Number(b.getAttribute("data-i"))];
+      fecharMenus();
+      if (!l) return;
+      const acao = b.getAttribute("data-prio-acao");
+      if (acao === "mover") l.prioridade = l.prioridade === "1" ? "2" : "1";
+      if (acao === "pausa") l.on = !l.on;
+      if (acao === "remover") removerLojasPrio([PRIO.lojas.indexOf(l)], "Manual");
+      else l.origem = "Manual";
       marcarPrioSujo(true); renderPrioridade();
+      return;
     }
-    if (b.id === "prioMassaLimpar") { PRIO.lojas.forEach((l) => (l.sel = false)); renderPrioridade(); }
+    if (b.hasAttribute("data-prio-add")) {
+      const p = b.getAttribute("data-prio-add");
+      const campo = $("prioAdd" + p);
+      const ids = [...new Set(campo.value.split(/[\s,;]+/).map(normalizarIdLojaPrio).filter(Boolean))];
+      if (!ids.length) { feedbackPrio("⚠️ Cole pelo menos um ID de loja.", "erro"); campo.focus(); return; }
+      const novas = [];
+      let movidas = 0;
+      ids.forEach((id) => {
+        const existente = PRIO.lojas.find((l) => l.id === id);
+        if (existente) { if (existente.prioridade !== p || !existente.on) { existente.prioridade = p; existente.on = true; existente.origem = "Manual"; movidas++; } return; }
+        const loja = lojaPrioNormalizada({ id, prioridade: p });
+        loja.origem = ids.length > 1 ? "Massa" : "Manual";
+        PRIO.lojas.push(loja); novas.push(loja);
+        PRIO.removidas = PRIO.removidas.filter((r) => r.id !== id);
+      });
+      campo.value = "";
+      if (novas.length || movidas) marcarPrioSujo(true);
+      renderPrioridade();
+      feedbackPrio(novas.length ? `⏳ ${novas.length} loja(s) incluída(s)${movidas ? `, ${movidas} movida(s)` : ""}. Buscando nomes...` : `${movidas} loja(s) movida(s) para este grupo.`, "processando");
+      for (const loja of novas) await buscarDadosLojaPrio(loja);
+      renderPrioridade();
+      if (novas.length) feedbackPrio(`${novas.length} loja(s) incluída(s). Confira e clique em <strong>Salvar</strong>.`, "processando");
+    }
   });
-
-  $("prioAdicionar").addEventListener("click", async () => {
-    const id = normalizarIdLojaPrio($("prioNovoId").value);
-    if (!id) { feedbackPrio("⚠️ Informe o ID da loja.", "erro"); $("prioNovoId").focus(); return; }
-    if (PRIO.lojas.some((l) => l.id === id)) { feedbackPrio(`⚠️ A loja ${escHtmlPrio(id)} já está na lista.`, "erro"); return; }
-    const loja = lojaPrioNormalizada({ id, prioridade: $("prioNovoPrio").value });
-    loja.origem = "Manual";
-    PRIO.lojas.unshift(loja);
-    PRIO.removidas = PRIO.removidas.filter((r) => r.id !== id);
-    $("prioNovoId").value = "";
-    marcarPrioSujo(true); renderPrioridade();
-    feedbackPrio(`⏳ Loja ${escHtmlPrio(id)} incluída. Buscando nome e plataforma...`, "processando");
-    const achou = await buscarDadosLojaPrio(loja);
-    renderPrioridade();
-    feedbackPrio(achou
-      ? `Loja ${escHtmlPrio(id)} incluída e completada automaticamente. Clique em <strong>Salvar alterações</strong>.`
-      : `Loja ${escHtmlPrio(id)} incluída. Ainda não há dados dela no sistema; o nome será completado quando aparecer. Clique em <strong>Salvar alterações</strong>.`, "processando");
-  });
-  $("prioNovoId").addEventListener("keypress", (e) => { if (e.key === "Enter") $("prioAdicionar").click(); });
+  ["prioAdd1", "prioAdd2"].forEach((id) => $(id).addEventListener("keypress", (e) => {
+    if (e.key === "Enter") $("cardPrioridade").querySelector(`[data-prio-add="${id.slice(-1)}"]`).click();
+  }));
   $("prioBaixarModelo").addEventListener("click", baixarModeloPrio);
   $("prioSubirCsvBtn").addEventListener("click", () => $("prioSubirCsv").click());
   $("prioSubirCsv").addEventListener("change", async (e) => {
@@ -2772,9 +2873,14 @@ async function salvarPrioridade() {
     const errosHtml = r.erros.length ? `<ul>${r.erros.slice(0, 20).map((x) => `<li>${escHtmlPrio(x)}</li>`).join("")}${r.erros.length > 20 ? `<li>... e mais ${r.erros.length - 20}</li>` : ""}</ul>` : "";
     feedbackPrio(`📄 ${escHtmlPrio(arq.name)}: ${r.novas} nova(s), ${r.atualizadas} atualizada(s)` +
       (r.erros.length ? `, ${r.erros.length} linha(s) ignorada(s):` : ".") + errosHtml +
-      (r.novas || r.atualizadas ? " Nome e plataforma das lojas novas são completados ao salvar. Confira a tabela e clique em <strong>Salvar alterações</strong>." : ""),
+      (r.novas || r.atualizadas ? " Confira os grupos e clique em <strong>Salvar</strong>. Lojas com prioridade 3 ficam fora dos grupos (regra padrão)." : ""),
       r.erros.length ? "erro" : "processando");
   });
+  $("prioVerHist").addEventListener("click", () => {
+    const b = document.querySelector('.sub-abas button[data-sub="historico"]');
+    if (b) b.click(); else document.getElementById("cardPrioridadeHist").scrollIntoView({ behavior: "smooth" });
+  });
+  $("prioDescartar").addEventListener("click", () => { marcarPrioSujo(false); feedbackPrio("", ""); carregarPrioridade(true); });
   $("prioSalvar").addEventListener("click", salvarPrioridade);
   $("prioHistAbaLog").addEventListener("click", () => { PRIO.histAba = "log"; renderHistoricoPrio(); });
   $("prioHistAbaEnt").addEventListener("click", () => { PRIO.histAba = "ent"; renderHistoricoPrio(); });
@@ -3030,6 +3136,255 @@ if (typeof Chart !== "undefined" && Chart.register) {
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".g-filtro")) document.querySelectorAll(".g-filtro-pop.aberto").forEach((p) => p.classList.remove("aberto"));
 });
+
+// ---------- Visão executiva (08/12/2026) ----------
+// Período + comparação, cards com tendência, funil comparativo e alertas.
+// Tudo calculado no navegador com os mesmos dados que o dash já recebe
+// (DETALHE, SITE_STATS, REMATCH_POR_DIA e as lojas prioritárias).
+var EXEC = { preset: "mes", comparar: "mesAnterior", jornada: "ambos" };
+
+function execIso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function execData(iso) { return new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)); }
+function execSomarDias(iso, n) { const d = execData(iso); d.setDate(d.getDate() + n); return execIso(d); }
+function execBr(iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4); }
+function execMenosUmMes(iso) {
+  const d = execData(iso), dia = d.getDate();
+  const r = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+  const ultimo = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+  r.setDate(Math.min(dia, ultimo));
+  return execIso(r);
+}
+function execFmtN(n) { return (Number(n) || 0).toLocaleString("pt-BR"); }
+function execFmtPct(x) { return isFinite(x) ? (x * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "—"; }
+function execFmtR$(n) { return "R$ " + (Number(n) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 0 }); }
+
+function execPeriodos() {
+  const hoje = execIso(new Date());
+  let de, ate = hoje;
+  if (EXEC.preset === "mes") de = hoje.slice(0, 8) + "01";
+  else if (EXEC.preset === "7") de = execSomarDias(hoje, -6);
+  else if (EXEC.preset === "30") de = execSomarDias(hoje, -29);
+  else {
+    de = document.getElementById("execDe").value || hoje.slice(0, 8) + "01";
+    ate = document.getElementById("execAte").value || hoje;
+    if (de > ate) { const t = de; de = ate; ate = t; }
+  }
+  let cDe, cAte;
+  if (EXEC.comparar === "anterior") {
+    const n = Math.round((execData(ate) - execData(de)) / 86400000) + 1;
+    cAte = execSomarDias(de, -1); cDe = execSomarDias(cAte, -(n - 1));
+  } else if (EXEC.comparar === "mesInteiro") {
+    const p = execData(de); const ini = new Date(p.getFullYear(), p.getMonth() - 1, 1); const fim = new Date(p.getFullYear(), p.getMonth(), 0);
+    cDe = execIso(ini); cAte = execIso(fim);
+  } else { cDe = execMenosUmMes(de); cAte = execMenosUmMes(ate); }
+  return { de, ate, cDe, cAte };
+}
+
+// Mesmos filtros da lateral (loja, cidade, status...), mas o período quem manda é a barra executiva.
+function execLinhasSemData() {
+  const de = document.getElementById("filtroDataDe"), ate = document.getElementById("filtroDataAte");
+  const v1 = de ? de.value : "", v2 = ate ? ate.value : "";
+  if (de) de.value = ""; if (ate) ate.value = "";
+  const linhas = linhasFiltradas();
+  if (de) de.value = v1; if (ate) ate.value = v2;
+  return linhas;
+}
+
+function execMetricasReceptivo(linhas, de, ate) {
+  const r = linhas.filter((x) => x.data && x.data >= de && x.data <= ate);
+  const leads = r.length;
+  const codigo = r.filter((x) => x.temCodigo).length;
+  const enviados = r.filter((x) => x.status === "Enviado" || x.status === "Enviado_Rematch").length;
+  const erros = r.filter((x) => x.status === "Erro_RPA").length;
+  const cpf = r.filter((x) => x.comCpf).length;
+  let rematches = 0;
+  Object.keys(REMATCH_POR_DIA || {}).forEach((d) => { if (d >= de && d <= ate) rematches += REMATCH_POR_DIA[d] || 0; });
+  return { leads, codigo, enviados, erros, cpf, rematches,
+    pctCodigo: leads ? codigo / leads : NaN, pctEnviados: leads ? enviados / leads : NaN, pctErro: leads ? erros / leads : NaN };
+}
+
+function execSomaDias(obj, de, ate, campo) {
+  let t = 0, tem = false;
+  Object.keys(obj || {}).forEach((d) => {
+    if (d < de || d > ate) return;
+    tem = true;
+    const v = obj[d];
+    t += campo ? (Number(v && v[campo]) || 0) : (Number(v) || 0);
+  });
+  return tem || obj ? t : NaN;
+}
+
+function execMetricasAtivo(de, ate) {
+  const s = SITE_STATS || {};
+  const st = s.porDiaStatus || {};
+  const aprovados = execSomaDias(st, de, ate, "approved");
+  const simulacoes = aprovados + execSomaDias(st, de, ate, "reproved") + execSomaDias(st, de, ate, "error");
+  const abordados = execSomaDias(s.porDiaAbordados, de, ate);
+  const interacao = s.porDiaInteracao ? execSomaDias(s.porDiaInteracao, de, ate) : NaN;
+  const direcionados = s.porDiaMatch ? execSomaDias(s.porDiaMatch, de, ate) : NaN;
+  let soma = 0, qtd = 0;
+  Object.keys(s.porDiaTicket || {}).forEach((d) => { if (d >= de && d <= ate) { soma += s.porDiaTicket[d].soma || 0; qtd += s.porDiaTicket[d].qtd || 0; } });
+  return { simulacoes, aprovados, abordados, interacao, direcionados, ticket: qtd ? soma / qtd : NaN,
+    pctAprov: simulacoes ? aprovados / simulacoes : NaN, pctAbord: aprovados ? abordados / aprovados : NaN,
+    pctInter: abordados ? interacao / abordados : NaN };
+}
+
+// tipo: "n" (quantidade, compara em %), "pct" (taxa, compara em p.p.), "r$" (valor, compara em %)
+// melhor: "alto" | "baixo" | null (sem cor)
+function execCard(rot, atual, anterior, tipo, melhor, sub) {
+  const fmt = tipo === "pct" ? execFmtPct : tipo === "r$" ? execFmtR$ : execFmtN;
+  let delta = "", classe = "";
+  if (isFinite(atual) && isFinite(anterior)) {
+    let txt, sinal;
+    if (tipo === "pct") { const pp = (atual - anterior) * 100; sinal = Math.sign(Math.round(pp * 10)); txt = (pp >= 0 ? "+" : "") + pp.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " p.p."; }
+    else if (anterior === 0) { sinal = atual > 0 ? 1 : 0; txt = atual > 0 ? "novo" : "0%"; }
+    else { const v = (atual - anterior) / anterior; sinal = Math.sign(Math.round(v * 1000)); txt = (v >= 0 ? "+" : "") + (v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%"; }
+    const bom = melhor === "alto" ? sinal > 0 : melhor === "baixo" ? sinal < 0 : null;
+    const cls = sinal === 0 || bom === null ? "neutro" : bom ? "bom" : "ruim";
+    if (cls !== "neutro") classe = cls;
+    delta = `<div class="exec-delta ${cls}">${sinal > 0 ? "▲" : sinal < 0 ? "▼" : "■"} ${txt} <small>vs ${fmt(anterior)}</small></div>`;
+  } else if (isFinite(atual)) {
+    delta = `<div class="exec-delta neutro">sem base de comparação</div>`;
+  }
+  return `<div class="exec-card ${classe}"><div class="rot">${rot}</div><div class="val">${isFinite(atual) ? fmt(atual) : "—"}</div>` +
+    (sub ? `<div class="sub">${sub}</div>` : "") + delta + `</div>`;
+}
+
+function execFunil(titulo, etapas) {
+  const max = Math.max(1, ...etapas.map((e) => Math.max(e.atual || 0, e.anterior || 0)));
+  let html = `<div class="exec-funil"><h4>${titulo}</h4><table><thead><tr><th>Etapa</th><th>Anterior</th><th>Atual</th><th>Variação</th></tr></thead><tbody>`;
+  etapas.forEach((e, i) => {
+    const conv = (v, base) => (i > 0 && isFinite(v) && base) ? `<span class="conv">${execFmtPct(v / base)} da etapa anterior</span>` : "";
+    const var_ = isFinite(e.atual) && isFinite(e.anterior) && e.anterior ? (e.atual - e.anterior) / e.anterior : NaN;
+    const cls = !isFinite(var_) || Math.abs(var_) < 0.0005 ? "" : var_ > 0 ? "color:var(--green-deep)" : "color:#c0353a";
+    html += `<tr><td>${e.nome}<div class="barra-funil"><span style="width:${Math.round(((e.atual || 0) / max) * 100)}%"></span></div>` +
+      `<div class="barra-funil ant"><span style="width:${Math.round(((e.anterior || 0) / max) * 100)}%"></span></div></td>` +
+      `<td>${isFinite(e.anterior) ? execFmtN(e.anterior) : "—"}${conv(e.anterior, etapas[i - 1] && etapas[i - 1].anterior)}</td>` +
+      `<td><b>${isFinite(e.atual) ? execFmtN(e.atual) : "—"}</b>${conv(e.atual, etapas[i - 1] && etapas[i - 1].atual)}</td>` +
+      `<td style="${cls}">${isFinite(var_) ? (var_ >= 0 ? "+" : "") + (var_ * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "—"}</td></tr>`;
+  });
+  return html + `</tbody></table></div>`;
+}
+
+// Alertas olham o geral (sem os filtros da lateral), sempre com base em ontem
+// e nos dias anteriores, para não alarmar com o dia de hoje ainda em andamento.
+function execAlertas() {
+  const out = [];
+  const hoje = execIso(new Date()), ontem = execSomarDias(hoje, -1);
+  const nomeDia = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][execData(ontem).getDay()];
+  const porDia = {};
+  (DETALHE || []).forEach((x) => { if (x.data) porDia[x.data] = (porDia[x.data] || 0) + 1; });
+  const comparaDia = (mapa, rotulo) => {
+    const base = [7, 14, 21, 28].map((n) => mapa[execSomarDias(ontem, -n)]).filter((v) => isFinite(v));
+    if (base.length < 2) return;
+    const media = base.reduce((a, b) => a + b, 0) / base.length;
+    const v = mapa[ontem] || 0;
+    if (!media) return;
+    const r = v / media;
+    if (r < 0.8) out.push({ t: r < 0.6 ? "critico" : "aviso", ic: "📉", m: `<b>${rotulo}:</b> ontem (${nomeDia}) foram <b>${execFmtN(v)}</b>, ${execFmtPct(1 - r)} abaixo da média das últimas ${base.length} ${nomeDia}s (${execFmtN(Math.round(media))}).` });
+    else if (r >= 1.2) out.push({ t: "bom", ic: "📈", m: `<b>${rotulo}:</b> ontem (${nomeDia}) foram <b>${execFmtN(v)}</b>, ${execFmtPct(r - 1)} acima da média das últimas ${base.length} ${nomeDia}s (${execFmtN(Math.round(media))}).` });
+  };
+  comparaDia(porDia, "Volume Receptivo");
+  const st = (SITE_STATS && SITE_STATS.porDiaStatus) || {};
+  const simPorDia = {};
+  Object.keys(st).forEach((d) => { simPorDia[d] = (st[d].approved || 0) + (st[d].reproved || 0) + (st[d].error || 0); });
+  comparaDia(simPorDia, "Simulações no site (Ativo)");
+
+  const fila = (DETALHE || []).filter((x) => x.status === "Pendente_RPA" && x.data && x.data < ontem).length;
+  if (fila > 0) out.push({ t: fila >= 10 ? "critico" : "aviso", ic: "⏳", m: `<b>Fila do robô:</b> ${execFmtN(fila)} lead(s) em Pendente_RPA há mais de 1 dia. Vale conferir se o RPA está rodando.` });
+
+  const taxaErro = (de, ate) => { const r = (DETALHE || []).filter((x) => x.data >= de && x.data <= ate); return r.length ? r.filter((x) => x.status === "Erro_RPA").length / r.length : NaN; };
+  const e1 = taxaErro(execSomarDias(ontem, -6), ontem), e0 = taxaErro(execSomarDias(ontem, -13), execSomarDias(ontem, -7));
+  if (isFinite(e1) && isFinite(e0) && e1 - e0 >= 0.03) out.push({ t: "aviso", ic: "⚠️", m: `<b>Erro no envio subindo:</b> ${execFmtPct(e1)} dos leads nos últimos 7 dias, contra ${execFmtPct(e0)} na semana anterior.` });
+
+  if (typeof PRIO !== "undefined" && PRIO.ligado) {
+    const limite = execSomarDias(hoje, -7);
+    const paradas = PRIO.lojas.filter((l) => l.on && (l.prioridade === "1" || l.prioridade === "2")).filter((l) => {
+      const r = PRIO.resumo[l.id]; if (!r || !r.ultima) return true;
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(r.ultima); return !m || (m[3] + "-" + m[2] + "-" + m[1]) < limite;
+    });
+    if (paradas.length) {
+      const nomes = paradas.slice(0, 3).map((l) => escHtmlPrio(l.nome || l.id)).join(", ") + (paradas.length > 3 ? ` e mais ${paradas.length - 3}` : "");
+      out.push({ t: "aviso", ic: "⭐", m: `<b>Loja prioritária sem lead há 7+ dias:</b> ${nomes}. Pode faltar estoque compatível (marca/modelo/DDD) para ela.` });
+    }
+  }
+  if (!out.length) out.push({ t: "bom", ic: "✅", m: "Nenhum alerta: volume, fila do robô, erros e lojas prioritárias dentro do normal." });
+  return out;
+}
+
+function renderExecutivo() {
+  const painel = document.getElementById("painelExecutivo");
+  if (!painel || typeof DETALHE === "undefined") return;
+  const p = execPeriodos();
+  document.getElementById("execLegenda").innerHTML =
+    `Comparando <b>${execBr(p.de)} a ${execBr(p.ate)}</b> com <b>${execBr(p.cDe)} a ${execBr(p.cAte)}</b>. ` +
+    `Os dias de hoje entram como parciais.`;
+  document.getElementById("execAlertas").innerHTML = execAlertas()
+    .map((a) => `<div class="exec-alerta ${a.t}"><span class="ic" aria-hidden="true">${a.ic}</span><span>${a.m}</span></div>`).join("");
+
+  const mostraR = EXEC.jornada !== "ativo", mostraA = EXEC.jornada !== "receptivo";
+  document.getElementById("execBlocoReceptivo").style.display = mostraR ? "" : "none";
+  document.getElementById("execBlocoAtivo").style.display = mostraA ? "" : "none";
+  let funis = "";
+  if (mostraR) {
+    const linhas = execLinhasSemData();
+    const a = execMetricasReceptivo(linhas, p.de, p.ate), b = execMetricasReceptivo(linhas, p.cDe, p.cAte);
+    document.getElementById("execCardsReceptivo").innerHTML =
+      execCard("Leads recebidos", a.leads, b.leads, "n", "alto") +
+      execCard("% com match", a.pctCodigo, b.pctCodigo, "pct", "alto", `${execFmtN(a.codigo)} com código no estoque`) +
+      execCard("Direcionados às lojas", a.enviados, b.enviados, "n", "alto", `${execFmtPct(a.pctEnviados)} dos leads`) +
+      execCard("% direcionados", a.pctEnviados, b.pctEnviados, "pct", "alto") +
+      execCard("% erro no envio", a.pctErro, b.pctErro, "pct", "baixo", `${execFmtN(a.erros)} em Erro_RPA`) +
+      execCard("Rematches feitos", a.rematches, b.rematches, "n", "alto", "reaproveitados em outra loja");
+    funis += execFunil("Funil Receptivo — anterior × atual", [
+      { nome: "Clientes atendidos", anterior: b.leads, atual: a.leads },
+      { nome: "Com código (match)", anterior: b.codigo, atual: a.codigo },
+      { nome: "Direcionados às lojas", anterior: b.enviados, atual: a.enviados },
+      { nome: "Com CPF", anterior: b.cpf, atual: a.cpf },
+    ]);
+  }
+  if (mostraA) {
+    const a = execMetricasAtivo(p.de, p.ate), b = execMetricasAtivo(p.cDe, p.cAte);
+    document.getElementById("execCardsAtivo").innerHTML =
+      execCard("Simulações", a.simulacoes, b.simulacoes, "n", "alto") +
+      execCard("Pré-aprovados", a.aprovados, b.aprovados, "n", "alto", `${execFmtPct(a.pctAprov)} das simulações`) +
+      execCard("Abordados", a.abordados, b.abordados, "n", "alto", `${execFmtPct(a.pctAbord)} dos aprovados`) +
+      execCard("Com interação", a.interacao, b.interacao, "n", "alto", isFinite(a.pctInter) ? `${execFmtPct(a.pctInter)} dos abordados` : "") +
+      execCard("Direcionados à loja", a.direcionados, b.direcionados, "n", "alto") +
+      execCard("Ticket médio aprovado", a.ticket, b.ticket, "r$", "alto");
+    funis += execFunil("Funil Ativo — anterior × atual", [
+      { nome: "Simulações", anterior: b.simulacoes, atual: a.simulacoes },
+      { nome: "Pré-aprovados", anterior: b.aprovados, atual: a.aprovados },
+      { nome: "Abordados", anterior: b.abordados, atual: a.abordados },
+      { nome: "Com interação", anterior: b.interacao, atual: a.interacao },
+      { nome: "Direcionados à loja", anterior: b.direcionados, atual: a.direcionados },
+    ]);
+  }
+  document.getElementById("execFunis").innerHTML = funis;
+}
+
+(function ligarExecutivo() {
+  const $ = (id) => document.getElementById(id);
+  if (!$("painelExecutivo")) return;
+  $("execPresets").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-preset]"); if (!b) return;
+    EXEC.preset = b.dataset.preset;
+    $("execPresets").querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x === b));
+    $("execDatas").style.display = EXEC.preset === "pers" ? "" : "none";
+    if (EXEC.preset === "pers" && !$("execDe").value) { const h = execIso(new Date()); $("execDe").value = h.slice(0, 8) + "01"; $("execAte").value = h; }
+    renderExecutivo();
+  });
+  ["execDe", "execAte"].forEach((id) => $(id).addEventListener("change", renderExecutivo));
+  $("execComparar").addEventListener("change", () => { EXEC.comparar = $("execComparar").value; renderExecutivo(); });
+  $("execJornada").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-jornada]"); if (!b) return;
+    EXEC.jornada = b.dataset.jornada;
+    $("execJornada").querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x === b));
+    renderExecutivo();
+  });
+  // filtros da lateral também atualizam a visão executiva (Receptivo)
+  document.querySelectorAll("#slotFiltros select, #slotFiltros input, .filtros select, .filtros input").forEach((el) => el.addEventListener("change", () => setTimeout(renderExecutivo, 0)));
+})();
 
 // ---------- CSV ----------
 
