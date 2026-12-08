@@ -279,6 +279,65 @@
   #mapaBrasilHome path { stroke:#04101c; stroke-width:1; }
   .rotulo-uf-home { font-size:9px; font-weight:700; fill:#eaf3fb; paint-order:stroke; stroke:#04101c; stroke-width:2px; stroke-linejoin:round; pointer-events:none; font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; }
   .rotulo-uf-home-fundo { fill:rgba(4,16,28,.55); pointer-events:none; }
+
+  /* ===== Layout com menu lateral + filtros (08/12/2026) ===== */
+  .layout { display:grid; grid-template-columns:264px minmax(0,1fr); align-items:start; }
+  .lateral {
+    position:sticky; top:0; height:100vh; overflow-y:auto; padding:22px 14px 30px;
+    background:rgba(4,16,28,.55); border-right:1px solid var(--panel-border);
+  }
+  .lateral-titulo { font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); font-weight:700; margin:0 8px 10px; }
+  .lateral .abas { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:6px; margin-bottom:18px; padding-bottom:18px; }
+  .lateral .aba {
+    padding:12px 16px 12px 22px; border-radius:16px; border:1px solid transparent; background:transparent;
+    color:#cfe3f2; font-size:14px; text-align:left;
+  }
+  .lateral .aba::before {
+    content:""; position:absolute; left:9px; top:50%; transform:translateY(-50%);
+    width:4px; height:0; border-radius:4px; background:var(--green); transition:height .15s ease;
+  }
+  .lateral .aba:hover { background:rgba(255,255,255,.06); transform:none; }
+  .lateral .aba.ativa { background:var(--blue-deep); color:#fff; box-shadow:0 6px 18px rgba(0,78,135,.45); }
+  .lateral .aba.ativa::before { height:60%; }
+  .lateral .aba:not(.ativa)::after { top:50%; right:12px; transform:translateY(-50%); width:8px; height:8px; }
+  .lateral .filtros { flex-direction:column; align-items:stretch; background:transparent; border:none; padding:0 4px; margin:0; gap:12px; }
+  .lateral .campo { min-width:0; }
+  .lateral .campo select, .lateral .campo input { width:100%; }
+  .lateral .filtros > .btn { width:100%; }
+  .lateral-sem-filtro { font-size:12px; color:var(--muted); margin:0 8px; }
+  .layout .wrap { max-width:1440px; width:100%; }
+  @media (max-width:900px) {
+    .layout { grid-template-columns:1fr; }
+    .lateral { position:static; height:auto; border-right:none; border-bottom:1px solid var(--panel-border); }
+    .lateral .abas { flex-direction:row; flex-wrap:wrap; }
+  }
+
+  /* ===== Visual mais arredondado (08/12/2026) ===== */
+  :root { --radius:20px; }
+  .btn { border-radius:12px; }
+  .wrap select, .wrap input[type="text"], .wrap input[type="date"], .wrap input[type="number"],
+  .lateral select, .lateral input[type="text"], .lateral input[type="date"] { border-radius:12px; }
+  .prio-tabela td select { border-radius:10px; }
+  .ticker-wrap { border-radius:999px; }
+  .toggle-tipo { border-radius:999px; padding:3px; gap:2px; background:var(--bg2); }
+  .toggle-tipo button { border-radius:999px; background:transparent; }
+  .toggle-tipo button.ativo { background:var(--blue-deep); }
+  .prio-pill, .tag-geral { border-radius:999px; }
+  .prio-massa, .aviso-massa, .prio-ms-pop { border-radius:16px; }
+
+  /* ===== Controles dos gráficos: Mês/Semana/Dia + filtrar séries (08/12/2026) ===== */
+  .chart-card .chart-card-cab { position:relative; }
+  .g-filtro { position:relative; }
+  .g-filtro-btn { padding:5px 12px; border-radius:999px; border:1px solid var(--panel-border); background:var(--bg2); color:var(--text); font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .g-filtro-btn.ativo { border-color:rgba(255,159,28,.6); color:#ffb84d; }
+  .g-filtro-pop { display:none; position:absolute; right:0; top:calc(100% + 6px); z-index:40; min-width:220px; max-height:280px; overflow-y:auto;
+    background:var(--panel); border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:8px; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  .g-filtro-pop.aberto { display:block; }
+  .g-filtro-pop label { display:flex; align-items:center; gap:8px; padding:5px 6px; border-radius:8px; font-size:12px; color:var(--text); cursor:pointer; }
+  .g-filtro-pop label:hover { background:rgba(255,255,255,.06); }
+  .g-filtro-pop .g-filtro-acoes { display:flex; gap:6px; padding:2px 2px 8px; border-bottom:1px solid var(--panel-border); margin-bottom:6px; }
+  .g-filtro-pop .g-filtro-acoes button { flex:1; padding:4px 6px; border-radius:999px; border:1px solid var(--panel-border); background:transparent; color:var(--text); font-size:11px; cursor:pointer; }
+  .g-cor { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
 </style>
 </head>
 <body>
@@ -2517,6 +2576,253 @@ async function salvarPrioridade() {
   renderHistoricoPrio();
 })();
 
+// ---------- Layout: menu lateral com os filtros (08/12/2026) ----------
+// Move as abas e os filtros para uma coluna à esquerda. Os elementos são só
+// movidos (mesmos IDs e eventos); cada bloco de filtros aparece só nas abas
+// em que vale: os da Visão geral também valem para o Mapa por estado.
+function atualizarFiltrosLateral(pagina) {
+  let algum = false;
+  document.querySelectorAll("#slotFiltros > .filtros").forEach((f) => {
+    const vale = (f.dataset.paginas || "").split(" ").indexOf(pagina) >= 0;
+    f.style.display = vale ? "" : "none";
+    if (vale) algum = true;
+  });
+  const sem = document.getElementById("lateralSemFiltro");
+  if (sem) sem.style.display = algum ? "none" : "";
+}
+
+function montarLayoutLateral() {
+  const wrap = document.querySelector(".wrap");
+  const abas = document.querySelector(".abas");
+  if (!wrap || !abas || document.querySelector(".layout")) return;
+  const layout = document.createElement("div");
+  layout.className = "layout";
+  const lateral = document.createElement("aside");
+  lateral.className = "lateral";
+  lateral.setAttribute("aria-label", "Menu e filtros");
+  const tituloMenu = document.createElement("div");
+  tituloMenu.className = "lateral-titulo";
+  tituloMenu.textContent = "Menu";
+  lateral.appendChild(tituloMenu);
+  lateral.appendChild(abas);
+  const blocoFiltros = document.createElement("div");
+  blocoFiltros.className = "lateral-filtros";
+  blocoFiltros.innerHTML = '<div class="lateral-titulo">Filtros</div><div id="slotFiltros"></div>' +
+    '<div class="lateral-sem-filtro" id="lateralSemFiltro">Esta aba não tem filtros.</div>';
+  lateral.appendChild(blocoFiltros);
+  wrap.parentNode.insertBefore(layout, wrap);
+  layout.appendChild(lateral);
+  layout.appendChild(wrap);
+
+  const slot = document.getElementById("slotFiltros");
+  const filtrosGeral = document.querySelector("#pagina-geral > .filtros");
+  if (filtrosGeral) { filtrosGeral.dataset.paginas = "geral mapa"; slot.appendChild(filtrosGeral); }
+  const filtrosSite = document.getElementById("filtrosSite");
+  if (filtrosSite) { filtrosSite.dataset.paginas = "site"; slot.appendChild(filtrosSite); }
+
+  abas.querySelectorAll(".aba").forEach((aba) => {
+    aba.setAttribute("role", "button");
+    aba.setAttribute("tabindex", "0");
+    aba.addEventListener("click", () => atualizarFiltrosLateral(aba.dataset.pagina));
+    aba.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); aba.click(); } });
+  });
+  const ativa = abas.querySelector(".aba.ativa");
+  atualizarFiltrosLateral(ativa ? ativa.dataset.pagina : "geral");
+}
+
+// ---------- Gráficos: Mês/Semana/Dia + filtrar uma ou mais informações (08/12/2026) ----------
+// Funciona em cima dos gráficos que já existem: depois que cada gráfico é
+// criado, guarda os dados originais e reaplica o agrupamento e o filtro
+// escolhidos (que ficam guardados por gráfico, mesmo quando ele é recriado).
+var ESTADO_GRAFICOS = {};
+var MESES_GRAFICO = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+function dataDoRotuloGrafico(s) {
+  s = String(s);
+  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  return null;
+}
+function doisDig(n) { return String(n).padStart(2, "0"); }
+
+function agruparPorTempo(labels, series, zoom) {
+  if (zoom === "dia") return { labels: labels.slice(), series: series.map((s) => s.slice()) };
+  const chaves = [], rotulos = {}, idx = {};
+  labels.forEach((l, i) => {
+    const d = dataDoRotuloGrafico(l);
+    let chave, rotulo;
+    if (zoom === "mes") {
+      chave = d.getFullYear() + "-" + doisDig(d.getMonth() + 1);
+      rotulo = MESES_GRAFICO[d.getMonth()] + "/" + String(d.getFullYear()).slice(2);
+    } else {
+      const ini = new Date(d); ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7)); // semana começa na segunda
+      chave = ini.getFullYear() + "-" + doisDig(ini.getMonth() + 1) + "-" + doisDig(ini.getDate());
+      rotulo = doisDig(ini.getDate()) + "/" + doisDig(ini.getMonth() + 1);
+    }
+    if (idx[chave] === undefined) { idx[chave] = chaves.length; chaves.push(chave); rotulos[chave] = rotulo; }
+  });
+  const ordem = chaves.slice().sort();
+  const novas = series.map(() => ordem.map(() => 0));
+  labels.forEach((l, i) => {
+    const d = dataDoRotuloGrafico(l);
+    let chave;
+    if (zoom === "mes") chave = d.getFullYear() + "-" + doisDig(d.getMonth() + 1);
+    else { const ini = new Date(d); ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7)); chave = ini.getFullYear() + "-" + doisDig(ini.getMonth() + 1) + "-" + doisDig(ini.getDate()); }
+    const j = ordem.indexOf(chave);
+    series.forEach((s, k) => { const v = Number(s[i]); if (!isNaN(v)) novas[k][j] += v; });
+  });
+  return { labels: ordem.map((c) => rotulos[c]), series: novas };
+}
+
+function itensFiltroGrafico(chart) {
+  const o = chart.$gOrig;
+  if (o.multi) return o.datasets.map((d, i) => ({ nome: d.label, cor: d.corLegenda }));
+  return o.labels.map((l, i) => ({ nome: String(l), cor: o.datasets[0].bg ? o.datasets[0].bg[i % o.datasets[0].bg.length] : o.datasets[0].corLegenda }));
+}
+
+function transformarGrafico(chart) {
+  const o = chart.$gOrig, est = ESTADO_GRAFICOS[chart.canvas.id];
+  let labels = o.labels, series = o.datasets.map((d) => d.data);
+  if (o.tempo) { const g = agruparPorTempo(labels, series, est.zoom); labels = g.labels; series = g.series; }
+  if (o.multi || o.tempo) {
+    chart.data.labels = labels;
+    series.forEach((s, k) => { chart.data.datasets[k].data = s; });
+    if (o.multi) o.datasets.forEach((d, k) => chart.setDatasetVisibility(k, est.ocultos.indexOf(d.label) < 0));
+  } else {
+    const manter = labels.map((l, i) => (est.ocultos.indexOf(String(l)) < 0 ? i : -1)).filter((i) => i >= 0);
+    chart.data.labels = manter.map((i) => labels[i]);
+    o.datasets.forEach((d, k) => {
+      chart.data.datasets[k].data = manter.map((i) => d.data[i]);
+      if (d.bg) chart.data.datasets[k].backgroundColor = manter.map((i) => d.bg[i % d.bg.length]);
+    });
+  }
+  chart.stop(); // cancela animação em andamento, senão as barras ficam na posição antiga
+  chart.update();
+  atualizarBotaoFiltroGrafico(chart);
+}
+
+function atualizarBotaoFiltroGrafico(chart) {
+  const card = chart.canvas.closest(".chart-card");
+  const btn = card && card.querySelector(".g-filtro-btn");
+  if (!btn) return;
+  const itens = itensFiltroGrafico(chart);
+  const ocultos = ESTADO_GRAFICOS[chart.canvas.id].ocultos.filter((n) => itens.some((x) => x.nome === n));
+  btn.textContent = ocultos.length ? `Filtrar (${itens.length - ocultos.length} de ${itens.length}) ▾` : "Filtrar ▾";
+  btn.classList.toggle("ativo", ocultos.length > 0);
+}
+
+function montarListaFiltroGrafico(card, chart) {
+  const pop = card.querySelector(".g-filtro-pop");
+  const est = ESTADO_GRAFICOS[chart.canvas.id];
+  const itens = itensFiltroGrafico(chart);
+  pop.innerHTML = '<div class="g-filtro-acoes"><button type="button" data-g-acao="todos">Todos</button><button type="button" data-g-acao="nenhum">Só o primeiro</button></div>' +
+    itens.map((it, i) => `<label><input type="checkbox" data-g-item="${i}" ${est.ocultos.indexOf(it.nome) < 0 ? "checked" : ""}>` +
+      `<span class="g-cor" style="background:${escHtmlPrio(typeof it.cor === "string" ? it.cor : "#7f9db4")}"></span>${escHtmlPrio(it.nome)}</label>`).join("");
+}
+
+function montarControlesGrafico(card, chart) {
+  if (card.dataset.gControles === "1") return;
+  card.dataset.gControles = "1";
+  let cab = card.querySelector(".chart-card-cab");
+  if (!cab) {
+    const h3 = card.querySelector("h3");
+    cab = document.createElement("div");
+    cab.className = "chart-card-cab";
+    card.insertBefore(cab, h3 || card.firstChild);
+    if (h3) cab.appendChild(h3);
+  }
+  let ctrl = cab.querySelector(".chart-card-controles");
+  if (!ctrl) { ctrl = document.createElement("div"); ctrl.className = "chart-card-controles"; cab.appendChild(ctrl); }
+  const canvasId = chart.canvas.id;
+  const atual = () => Chart.getChart(document.getElementById(canvasId));
+
+  if (chart.$gOrig.tempo) {
+    const zoom = document.createElement("div");
+    zoom.className = "toggle-tipo g-zoom";
+    zoom.setAttribute("role", "group");
+    zoom.setAttribute("aria-label", "Agrupar por");
+    zoom.innerHTML = '<button type="button" data-zoom="mes">Mês</button><button type="button" data-zoom="semana">Semana</button><button type="button" data-zoom="dia">Dia</button>';
+    ctrl.insertBefore(zoom, ctrl.firstChild);
+    zoom.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-zoom]");
+      if (!b) return;
+      ESTADO_GRAFICOS[canvasId].zoom = b.dataset.zoom;
+      zoom.querySelectorAll("button").forEach((x) => x.classList.toggle("ativo", x === b));
+      const c = atual(); if (c && c.$gOrig) transformarGrafico(c);
+    });
+  }
+  const temFiltro = chart.$gOrig.multi || !chart.$gOrig.tempo;
+  if (temFiltro) {
+    const f = document.createElement("div");
+    f.className = "g-filtro";
+    f.innerHTML = '<button type="button" class="g-filtro-btn" aria-haspopup="true" aria-expanded="false">Filtrar ▾</button><div class="g-filtro-pop"></div>';
+    ctrl.appendChild(f);
+    const btn = f.querySelector(".g-filtro-btn"), pop = f.querySelector(".g-filtro-pop");
+    btn.addEventListener("click", () => {
+      const c = atual(); if (!c || !c.$gOrig) return;
+      const abrir = !pop.classList.contains("aberto");
+      document.querySelectorAll(".g-filtro-pop.aberto").forEach((p) => p.classList.remove("aberto"));
+      if (abrir) { montarListaFiltroGrafico(card, c); pop.classList.add("aberto"); }
+      btn.setAttribute("aria-expanded", abrir ? "true" : "false");
+    });
+    pop.addEventListener("change", (e) => {
+      const i = e.target.getAttribute("data-g-item");
+      const c = atual(); if (i === null || !c) return;
+      const est = ESTADO_GRAFICOS[canvasId], itens = itensFiltroGrafico(c), nome = itens[i].nome;
+      if (e.target.checked) est.ocultos = est.ocultos.filter((n) => n !== nome);
+      else {
+        const visiveis = itens.filter((x) => est.ocultos.indexOf(x.nome) < 0).length;
+        if (visiveis <= 1) { e.target.checked = true; return; } // sempre fica pelo menos 1
+        est.ocultos.push(nome);
+      }
+      transformarGrafico(c);
+    });
+    pop.addEventListener("click", (e) => {
+      e.stopPropagation(); // a lista é redesenhada; sem isso o clique "de fora" fecharia o menu
+      const acao = e.target.getAttribute && e.target.getAttribute("data-g-acao");
+      const c = atual(); if (!acao || !c) return;
+      const itens = itensFiltroGrafico(c), est = ESTADO_GRAFICOS[canvasId];
+      est.ocultos = acao === "todos" ? [] : itens.slice(1).map((x) => x.nome);
+      montarListaFiltroGrafico(card, c);
+      transformarGrafico(c);
+    });
+  }
+}
+
+function aplicarControlesGrafico(chart) {
+  if (!chart || !chart.canvas || chart.$gOrig || !chart.canvas.id) return;
+  const card = chart.canvas.closest(".chart-card");
+  if (!card || !chart.data || !Array.isArray(chart.data.labels)) return;
+  const labels = chart.data.labels.map(String);
+  const ds = chart.data.datasets || [];
+  if (!ds.length || !labels.length) return; // sem dados ainda: monta os controles quando vierem
+  chart.$gOrig = {
+    labels,
+    tempo: labels.length > 0 && labels.every((l) => dataDoRotuloGrafico(l)),
+    multi: ds.length > 1,
+    datasets: ds.map((d) => ({
+      label: d.label || "", data: (d.data || []).slice(),
+      bg: Array.isArray(d.backgroundColor) ? d.backgroundColor.slice() : null,
+      corLegenda: Array.isArray(d.backgroundColor) ? d.backgroundColor[0] : (d.backgroundColor || d.borderColor),
+    })),
+  };
+  const id = chart.canvas.id;
+  if (!ESTADO_GRAFICOS[id]) ESTADO_GRAFICOS[id] = { zoom: "dia", ocultos: [] };
+  montarControlesGrafico(card, chart);
+  const zoomBox = card.querySelector(".g-zoom");
+  if (zoomBox) zoomBox.querySelectorAll("button").forEach((b) => b.classList.toggle("ativo", b.dataset.zoom === ESTADO_GRAFICOS[id].zoom));
+  transformarGrafico(chart);
+}
+
+if (typeof Chart !== "undefined" && Chart.register) {
+  Chart.register({ id: "controlesGringo", afterInit(chart) { setTimeout(() => aplicarControlesGrafico(chart), 0); } });
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".g-filtro")) document.querySelectorAll(".g-filtro-pop.aberto").forEach((p) => p.classList.remove("aberto"));
+});
+
 // ---------- CSV ----------
 
 function baixarCsv() {
@@ -3006,6 +3312,7 @@ document.querySelectorAll(".aba").forEach(aba => {
   });
 });
 
+montarLayoutLateral();
 clonarMapaHome();
 configurarMapaHome();
 configurarMapa();
