@@ -527,13 +527,22 @@
             </div>
             <div class="campo">
               <label for="massaPeriodo">Período dos leads</label>
-              <select id="massaPeriodo">
+              <select id="massaPeriodo" onchange="alternarPeriodoPersonalizadoMassa()">
                 <option value="30" selected>Últimos 30 dias (padrão)</option>
                 <option value="60">Últimos 60 dias</option>
                 <option value="90">Últimos 90 dias</option>
                 <option value="180">Últimos 180 dias</option>
                 <option value="TODOS">Todo o histórico</option>
+                <option value="PERSONALIZADO">Personalizado (data início/fim)</option>
               </select>
+            </div>
+            <div class="campo massa-personalizado" style="display:none;">
+              <label for="massaDataDe">Data início</label>
+              <input type="date" id="massaDataDe">
+            </div>
+            <div class="campo massa-personalizado" style="display:none;">
+              <label for="massaDataAte">Data fim</label>
+              <input type="date" id="massaDataAte">
             </div>
           </div>
           <button class="btn massa" onclick="executarRefreshMatchEmMassa()" style="width:100%;">
@@ -2027,9 +2036,32 @@ async function chamarLoteMassaComRetry(url, maxTentativas) {
 function limiteDiasMassaSemAviso() { return 30; }
 var resolverAvisoMassa = null;
 
+function alternarPeriodoPersonalizadoMassa() {
+  const personalizado = document.getElementById("massaPeriodo").value === "PERSONALIZADO";
+  document.querySelectorAll(".massa-personalizado").forEach((el) => { el.style.display = personalizado ? "" : "none"; });
+}
+
+// "aaaa-mm-dd" (valor do <input type="date">) -> Date local à meia-noite
+function dataDoInputMassa(valor) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor || "");
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+
+function formatarDataBRMassa(d) {
+  return d.toLocaleDateString("pt-BR");
+}
+
+// Primeiro dia que entra nos "últimos 30 dias" (hoje conta como 1 dos 30).
+function inicioJanelaSeguraMassa() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - (limiteDiasMassaSemAviso() - 1));
+  return d;
+}
+
 function abrirAvisoMassa(rotuloPeriodo) {
   document.getElementById("avisoMassaTexto").innerHTML =
-    `Você escolheu <strong>${rotuloPeriodo}</strong>. O padrão seguro é rodar só os leads dos últimos 30 dias.`;
+    `Você escolheu <strong>${rotuloPeriodo}</strong>, que inclui leads com mais de 30 dias. O padrão seguro é rodar só os leads dos últimos 30 dias.`;
   document.getElementById("avisoMassaFundo").classList.add("aberto");
   return new Promise((resolve) => { resolverAvisoMassa = resolve; });
 }
@@ -2042,9 +2074,32 @@ function fecharAvisoMassa(confirmou) {
 async function executarRefreshMatchEmMassa() {
   const feedback = document.getElementById("feedbackRefresh");
   const seletorPeriodo = document.getElementById("massaPeriodo");
-  const dias = seletorPeriodo.value; // "30" | "60" | "90" | "180" | "TODOS"
-  const rotuloPeriodo = seletorPeriodo.options[seletorPeriodo.selectedIndex].text.replace(" (padrão)", "");
-  if (dias === "TODOS" || Number(dias) > limiteDiasMassaSemAviso()) {
+  const dias = seletorPeriodo.value; // "30" | "60" | "90" | "180" | "TODOS" | "PERSONALIZADO"
+  let rotuloPeriodo = seletorPeriodo.options[seletorPeriodo.selectedIndex].text.replace(" (padrão)", "");
+  let parametrosPeriodo = `&dias=${encodeURIComponent(dias)}`;
+  let precisaAviso = dias === "TODOS" || Number(dias) > limiteDiasMassaSemAviso();
+
+  if (dias === "PERSONALIZADO") {
+    const valorDe = document.getElementById("massaDataDe").value;
+    const valorAte = document.getElementById("massaDataAte").value;
+    const de = dataDoInputMassa(valorDe);
+    const ate = dataDoInputMassa(valorAte);
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    let erroPeriodo = "";
+    if (!de || !ate) erroPeriodo = "Preencha a data início e a data fim.";
+    else if (de > ate) erroPeriodo = "A data início não pode ser depois da data fim.";
+    else if (de > hoje) erroPeriodo = "A data início não pode ser no futuro.";
+    if (erroPeriodo) {
+      feedback.innerHTML = `⚠️ ${erroPeriodo}`;
+      feedback.className = "feedback-refresh erro";
+      return;
+    }
+    rotuloPeriodo = `de ${formatarDataBRMassa(de)} a ${formatarDataBRMassa(ate)}`;
+    parametrosPeriodo = `&dias=PERSONALIZADO&de=${encodeURIComponent(valorDe)}&ate=${encodeURIComponent(valorAte)}`;
+    precisaAviso = de < inicioJanelaSeguraMassa();
+  }
+
+  if (precisaAviso) {
     const confirmou = await abrirAvisoMassa(rotuloPeriodo);
     if (!confirmou) {
       feedback.innerHTML = "Rematch em Massa cancelado. Nada foi processado.";
@@ -2082,7 +2137,7 @@ async function executarRefreshMatchEmMassa() {
       lotes++;
       const url = `${WEBAPP_URL}?action=refreshMatchEmMassa&token=${encodeURIComponent(DASH_TOKEN)}`
         + `&plataforma=${encodeURIComponent(plataforma)}&rangeAno=${encodeURIComponent(rangeAno)}`
-        + `&dias=${encodeURIComponent(dias)}&offset=${encodeURIComponent(offset)}`;
+        + `${parametrosPeriodo}&offset=${encodeURIComponent(offset)}`;
       const data = await chamarLoteMassaComRetry(url, 3);
 
       if (!data.sucesso) {
