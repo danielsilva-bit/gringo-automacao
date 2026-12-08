@@ -543,7 +543,7 @@
       <div class="funil-tabela-wrap">
         <table class="tabela-funil" id="tabelaFunilResumo"></table>
       </div>
-      <div class="funil-nota">Os meses anteriores aparecem recolhidos: use o botão + / − ao lado do mês para exibir ou recolher os dias dele.
+      <div class="funil-nota">Os meses anteriores aparecem recolhidos e o mês atual aberto: use o botão + / − ao lado de cada mês para exibir ou recolher os dias dele.
         Mesmo formato do painel "Funil" da planilha: uma coluna por dia e um resumo por mês
         assim que o mês fecha (o mês corrente também aparece, com o que já tiver até agora). Não respeita os filtros
         acima de propósito — é o total geral, igual à planilha. "Interações" só espelha Clientes Atendidos por
@@ -1404,7 +1404,7 @@ function resumoValorCelula(rotulo, dados) {
 // - Aba "Resumo do funil": todos os meses; o mês atual vem aberto e cada mês
 //   anterior aparece só com a coluna de resumo e um botão +/- para exibir ou
 //   recolher os dias dele. Também abre rolada no fim.
-var FUNIL_MESES_ABERTOS = {}; // "2026-11": true quando o Daniel abre um mês anterior
+var FUNIL_MESES_ABERTOS = {}; // "2026-11": true = aberto, false = recolhido (vale também para o mês atual)
 
 function renderResumoFunil() {
   const tabelaAba = document.getElementById("tabelaFunilResumo");
@@ -1421,14 +1421,15 @@ function renderResumoFunil() {
 
   const mesCorrente = plano[plano.length - 1].chave.slice(0, 7);
   const mesDaColuna = (c) => c.chave.slice(0, 7);
-  const mesAberto = (m) => m === mesCorrente || FUNIL_MESES_ABERTOS[m] === true;
+  // Mês atual vem aberto (pode recolher); anteriores vêm recolhidos (pode abrir).
+  const mesAberto = (m) => (m === mesCorrente ? FUNIL_MESES_ABERTOS[m] !== false : FUNIL_MESES_ABERTOS[m] === true);
 
   const montar = (colunas, comBotao) => {
     const thead = "<thead><tr><th>Etapa Funil / Dia-Mês</th>" +
       colunas.map(c => {
         if (c.tipo !== "mes") return `<th>${c.rotulo}</th>`;
         const m = mesDaColuna(c);
-        const botao = comBotao && m !== mesCorrente
+        const botao = comBotao
           ? `<button type="button" class="funil-toggle" data-funil-mes="${m}" aria-expanded="${mesAberto(m)}" title="${mesAberto(m) ? "Recolher" : "Exibir"} os dias de ${c.rotulo}">${mesAberto(m) ? "−" : "+"}</button>`
           : "";
         return `<th class="mes" data-funil-mes-col="${m}">${botao}${c.rotulo}</th>`;
@@ -1479,7 +1480,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest(".funil-toggle");
   if (!b) return;
   const m = b.getAttribute("data-funil-mes");
-  FUNIL_MESES_ABERTOS[m] = !(FUNIL_MESES_ABERTOS[m] === true);
+  FUNIL_MESES_ABERTOS[m] = b.getAttribute("aria-expanded") !== "true"; // inverte o estado mostrado
   const wrap = b.closest(".funil-tabela-wrap");
   const antes = wrap ? wrap.scrollLeft : 0;
   const larguraAntes = wrap ? wrap.scrollWidth : 0;
