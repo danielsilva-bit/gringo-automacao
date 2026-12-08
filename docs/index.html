@@ -563,6 +563,11 @@
   .pc-add input { flex:1; min-width:0; height:34px; padding:0 10px; font-size:13px; }
   .pc-add button { border:none; background:var(--azul-profundo); color:#fff; border-radius:10px; padding:0 14px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   .pc-rod { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px; font-size:12.5px; color:var(--muted); }
+  .pc-item[draggable="true"] { cursor:grab; border-radius:10px; }
+  .pc-item[draggable="true"]:hover { background:#f7f9fc; }
+  .pc-item.pc-arrastando { opacity:.45; }
+  .pc-grupo { transition:border-color .12s, background .12s; }
+  .pc-grupo.pc-alvo { border:2px dashed var(--blue); background:#f2f8fb; }
   .pc-salvar { position:sticky; bottom:12px; margin-top:14px; padding:10px 14px; border-radius:14px; background:var(--azul-profundo); color:#fff; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13px; box-shadow:0 10px 30px rgba(10,39,65,.25); }
   .pc-salvar #prioPendente { margin-right:auto; font-weight:600; color:#fff; }
   .pc-salvar input { height:32px; border-radius:8px; border:none; padding:0 10px; font-size:13px; width:170px; color:var(--azul-profundo); }
@@ -907,7 +912,7 @@
           </div>
         </div>
         <div class="pc-rod">
-          <span>Lojas fora dos grupos seguem a regra padrão.</span>
+          <span>Arraste uma loja para trocar de grupo. Lojas fora dos grupos seguem a regra padrão.</span>
           <span>
             <button type="button" class="pc-link" id="prioSubirCsvBtn">Subir CSV</button> ·
             <button type="button" class="pc-link" id="prioBaixarModelo">Baixar modelo</button> ·
@@ -2604,7 +2609,7 @@ function itemLojaPrio(l) {
   if (l.grupo && l.grupo !== "-") partes.push(escHtmlPrio(l.grupo));
   partes.push(r ? `${r.ult30} leads/30d` : "0 leads/30d");
   const outro = l.prioridade === "1" ? "Pós Credicarro" : "Acima de todos";
-  return `<div class="pc-item ${l.on ? "" : "pausada"}">` +
+  return `<div class="pc-item ${l.on ? "" : "pausada"}" draggable="true" data-prio-arrastar="${i}" title="Arraste para o outro grupo">` +
     `<div class="pc-n"><div class="pc-nome">${escHtmlPrio(l.nome || "Loja " + l.id)}${l.on ? "" : '<span class="pc-pausa">pausada</span>'}</div>` +
     `<div class="pc-m">${partes.join(" · ")}${l.nome ? "" : " · nome completado ao salvar"}</div></div>` +
     `<div class="pc-mais-wrap"><button type="button" class="pc-mais" data-prio-menu="${i}" aria-haspopup="true" aria-label="Opções da loja ${escHtmlPrio(l.nome || l.id)}">⋯</button>` +
@@ -2857,6 +2862,41 @@ async function salvarPrioridade() {
       if (novas.length) feedbackPrio(`${novas.length} loja(s) incluída(s). Confira e clique em <strong>Salvar</strong>.`, "processando");
     }
   });
+  // Arrastar uma loja de um grupo para o outro (no celular, use o "⋯ > Mover").
+  let arrastando = null;
+  $("cardPrioridade").addEventListener("dragstart", (e) => {
+    const item = e.target.closest && e.target.closest("[data-prio-arrastar]");
+    if (!item) return;
+    arrastando = Number(item.getAttribute("data-prio-arrastar"));
+    item.classList.add("pc-arrastando");
+    e.dataTransfer.effectAllowed = "move";
+    try { e.dataTransfer.setData("text/plain", String(arrastando)); } catch (err) { /* alguns navegadores */ }
+  });
+  $("cardPrioridade").addEventListener("dragend", () => {
+    arrastando = null;
+    document.querySelectorAll(".pc-arrastando, .pc-alvo").forEach((el) => el.classList.remove("pc-arrastando", "pc-alvo"));
+  });
+  document.querySelectorAll("#cardPrioridade .pc-grupo").forEach((grupo) => {
+    const p = grupo.classList.contains("pc-g1") ? "1" : "2";
+    grupo.addEventListener("dragover", (e) => {
+      if (arrastando === null) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      grupo.classList.add("pc-alvo");
+    });
+    grupo.addEventListener("dragleave", (e) => { if (!grupo.contains(e.relatedTarget)) grupo.classList.remove("pc-alvo"); });
+    grupo.addEventListener("drop", (e) => {
+      e.preventDefault();
+      grupo.classList.remove("pc-alvo");
+      const l = PRIO.lojas[arrastando];
+      arrastando = null;
+      if (!l || l.prioridade === p) return;
+      l.prioridade = p; l.origem = "Manual";
+      marcarPrioSujo(true); renderPrioridade();
+      feedbackPrio(`${escHtmlPrio(l.nome || l.id)} foi para <b>${p === "1" ? "Acima de todos" : "Pós Credicarro"}</b>. Clique em <strong>Salvar</strong>.`, "processando");
+    });
+  });
+
   ["prioAdd1", "prioAdd2"].forEach((id) => $(id).addEventListener("keypress", (e) => {
     if (e.key === "Enter") $("cardPrioridade").querySelector(`[data-prio-add="${id.slice(-1)}"]`).click();
   }));
@@ -3231,7 +3271,14 @@ function execMetricasAtivo(de, ate) {
 
 // tipo: "n" (quantidade, compara em %), "pct" (taxa, compara em p.p.), "r$" (valor, compara em %)
 // melhor: "alto" | "baixo" | null (sem cor)
+// 08/12/2026 (Daniel): cards limpos -- só o número e a descrição, sem o
+// selo de variação nem cor. A comparação com o período anterior fica no funil.
 function execCard(rot, atual, anterior, tipo, melhor, sub) {
+  const fmt = tipo === "pct" ? execFmtPct : tipo === "r$" ? execFmtR$ : execFmtN;
+  return `<div class="exec-card"><div class="rot">${rot}</div><div class="val">${isFinite(atual) ? fmt(atual) : "—"}</div>` +
+    (sub ? `<div class="sub">${sub}</div>` : "") + `</div>`;
+}
+function execCardComVariacao(rot, atual, anterior, tipo, melhor, sub) { // guardado para quando entrarem metas
   const fmt = tipo === "pct" ? execFmtPct : tipo === "r$" ? execFmtR$ : execFmtN;
   let delta = "", classe = "";
   if (isFinite(atual) && isFinite(anterior)) {
