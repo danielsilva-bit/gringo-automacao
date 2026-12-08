@@ -210,6 +210,14 @@
   .tabela-funil tbody tr:nth-child(even) td.mes { background:rgba(37,107,177,.34); }
   .tabela-funil td.mes, .tabela-funil th.mes { background:rgba(37,107,177,.24); border-left:2px solid #4aa8e0; font-weight:800; color:#eaf3fb; }
   .tabela-funil th.mes { color:#fff; border-left:2px solid #4aa8e0; }
+  /* 1ª coluna fixa sempre opaca (a tabela agora abre rolada no fim e os números passavam por baixo) */
+  .tabela-funil tbody tr td:first-child { background:var(--panel); z-index:2; }
+  .tabela-funil tbody tr:nth-child(even) td:first-child { background:linear-gradient(rgba(255,255,255,.025), rgba(255,255,255,.025)), var(--panel); }
+  .tabela-funil tbody tr:hover td:first-child { background:linear-gradient(rgba(255,255,255,.06), rgba(255,255,255,.06)), var(--panel); }
+  .tabela-funil thead th:first-child { z-index:3; }
+  .funil-toggle { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-right:8px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.1); color:#fff; font-size:14px; font-weight:700; line-height:1; cursor:pointer; vertical-align:middle; }
+  .funil-toggle:hover { background:rgba(255,255,255,.22); }
   .tabela-funil tr.linha-pct td { color:var(--muted); font-size:12px; }
   .tabela-funil tr.linha-segurada td { color:var(--muted); font-style:italic; }
   .funil-nota { margin-top:14px; font-size:12px; color:var(--muted); }
@@ -448,7 +456,7 @@
 
       <div class="funil-mapa-linha">
         <div class="secao-card">
-          <h3>Resumo do funil</h3>
+          <h3>Resumo do funil <span style="font-weight:400;color:var(--muted);font-size:12px;">· mês atual (meses anteriores na aba Resumo do funil)</span></h3>
           <div class="funil-tabela-wrap">
             <table class="tabela-funil" id="tabelaFunilResumoHome"></table>
           </div>
@@ -535,7 +543,8 @@
       <div class="funil-tabela-wrap">
         <table class="tabela-funil" id="tabelaFunilResumo"></table>
       </div>
-      <div class="funil-nota">Mesmo formato do painel "Funil" da planilha: uma coluna por dia e um resumo por mês
+      <div class="funil-nota">Os meses anteriores aparecem recolhidos: use o botão + / − ao lado do mês para exibir ou recolher os dias dele.
+        Mesmo formato do painel "Funil" da planilha: uma coluna por dia e um resumo por mês
         assim que o mês fecha (o mês corrente também aparece, com o que já tiver até agora). Não respeita os filtros
         acima de propósito — é o total geral, igual à planilha. "Interações" só espelha Clientes Atendidos por
         enquanto (100%) e "Pré-aprovados" ainda não existe (V2).</div>
@@ -1390,49 +1399,97 @@ function resumoValorCelula(rotulo, dados) {
   }
 }
 
+// Resumo do funil (08/12/2026, pedido do Daniel):
+// - Visão geral: só o mês atual, abrindo já rolado no dia mais recente.
+// - Aba "Resumo do funil": todos os meses; o mês atual vem aberto e cada mês
+//   anterior aparece só com a coluna de resumo e um botão +/- para exibir ou
+//   recolher os dias dele. Também abre rolada no fim.
+var FUNIL_MESES_ABERTOS = {}; // "2026-11": true quando o Daniel abre um mês anterior
+
 function renderResumoFunil() {
-  // Mesma tabela aparece na aba "Resumo do funil" e, agora, na própria Visão
-  // geral (Daniel pediu para trazer ela pro home também) — monta uma vez e
-  // escreve nos dois <table>, se existirem.
-  const tabelas = ["tabelaFunilResumo", "tabelaFunilResumoHome"]
-    .map(id => document.getElementById(id))
-    .filter(Boolean);
-  if (!tabelas.length) return; // página ainda não existe nesta versão do HTML
+  const tabelaAba = document.getElementById("tabelaFunilResumo");
+  const tabelaHome = document.getElementById("tabelaFunilResumoHome");
+  if (!tabelaAba && !tabelaHome) return; // página ainda não existe nesta versão do HTML
 
   const porDia = resumoColetarPorDia();
   const plano = resumoMontarPlanoColunas(porDia);
 
   if (plano.length === 0) {
-    tabelas.forEach(t => { t.innerHTML = "<tr><td style='padding:16px;color:var(--muted)'>Sem dados ainda na aba Entrada.</td></tr>"; });
+    [tabelaAba, tabelaHome].filter(Boolean).forEach(t => { t.innerHTML = "<tr><td style='padding:16px;color:var(--muted)'>Sem dados ainda na aba Entrada.</td></tr>"; });
     return;
   }
 
-  const theadHtml = "<thead><tr><th>Etapa Funil / Dia-Mês</th>" +
-    plano.map(c => `<th class="${c.tipo === "mes" ? "mes" : ""}">${c.rotulo}</th>`).join("") +
-    "</tr></thead>";
+  const mesCorrente = plano[plano.length - 1].chave.slice(0, 7);
+  const mesDaColuna = (c) => c.chave.slice(0, 7);
+  const mesAberto = (m) => m === mesCorrente || FUNIL_MESES_ABERTOS[m] === true;
 
-  let tbodyHtml = "<tbody>";
-  RESUMO_LINHAS.forEach(function (rotulo) {
-    const ehPct = rotulo.indexOf("%") === 0;
-    const ehSegurada = rotulo.indexOf("Pré-aprovados") !== -1;
-    tbodyHtml += `<tr class="${ehPct ? "linha-pct" : ""} ${ehSegurada ? "linha-segurada" : ""}"><td>${rotulo}</td>`;
-    plano.forEach(function (col) {
-      const dados = col.tipo === "dia" ? porDia[col.chave] : resumoAgregarMes(porDia, col.chave);
-      let valor = "";
-      if (ehSegurada) {
-        valor = ehPct ? "" : "—";
-      } else if (dados) {
-        valor = resumoValorCelula(rotulo, dados);
-      }
-      tbodyHtml += `<td class="${col.tipo === "mes" ? "mes" : ""}">${valor}</td>`;
+  const montar = (colunas, comBotao) => {
+    const thead = "<thead><tr><th>Etapa Funil / Dia-Mês</th>" +
+      colunas.map(c => {
+        if (c.tipo !== "mes") return `<th>${c.rotulo}</th>`;
+        const m = mesDaColuna(c);
+        const botao = comBotao && m !== mesCorrente
+          ? `<button type="button" class="funil-toggle" data-funil-mes="${m}" aria-expanded="${mesAberto(m)}" title="${mesAberto(m) ? "Recolher" : "Exibir"} os dias de ${c.rotulo}">${mesAberto(m) ? "−" : "+"}</button>`
+          : "";
+        return `<th class="mes" data-funil-mes-col="${m}">${botao}${c.rotulo}</th>`;
+      }).join("") + "</tr></thead>";
+    let tbody = "<tbody>";
+    RESUMO_LINHAS.forEach(function (rotulo) {
+      const ehPct = rotulo.indexOf("%") === 0;
+      const ehSegurada = rotulo.indexOf("Pré-aprovados") !== -1;
+      tbody += `<tr class="${ehPct ? "linha-pct" : ""} ${ehSegurada ? "linha-segurada" : ""}"><td>${rotulo}</td>`;
+      colunas.forEach(function (col) {
+        const dados = col.tipo === "dia" ? porDia[col.chave] : resumoAgregarMes(porDia, col.chave);
+        let valor = "";
+        if (ehSegurada) valor = ehPct ? "" : "—";
+        else if (dados) valor = resumoValorCelula(rotulo, dados);
+        tbody += `<td class="${col.tipo === "mes" ? "mes" : ""}">${valor}</td>`;
+      });
+      tbody += "</tr>";
     });
-    tbodyHtml += "</tr>";
-  });
-  tbodyHtml += "</tbody>";
+    return thead + tbody + "</tbody>";
+  };
 
-  const htmlFinal = theadHtml + tbodyHtml;
-  tabelas.forEach(t => { t.innerHTML = htmlFinal; });
+  if (tabelaHome) {
+    escreverFunilMantendoRolagem(tabelaHome, montar(plano.filter(c => mesDaColuna(c) === mesCorrente), false));
+  }
+  if (tabelaAba) {
+    escreverFunilMantendoRolagem(tabelaAba, montar(plano.filter(c => c.tipo === "mes" || mesAberto(mesDaColuna(c))), true));
+  }
 }
+
+// Abre a tabela rolada no fim (dia mais recente). Se a pessoa rolou para
+// trás, a atualização automática não a joga de volta para o fim.
+function escreverFunilMantendoRolagem(tabela, html) {
+  const wrap = tabela.closest(".funil-tabela-wrap");
+  const estavaNoFim = !wrap || wrap.dataset.funilRolado !== "1" || wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 24;
+  const antes = wrap ? wrap.scrollLeft : 0;
+  tabela.innerHTML = html;
+  if (!wrap) return;
+  if (estavaNoFim) rolarFunilParaFim(wrap); else wrap.scrollLeft = antes;
+}
+
+function rolarFunilParaFim(wrap) {
+  if (!wrap || wrap.clientWidth === 0) return; // aba escondida: rola quando ela abrir
+  wrap.scrollLeft = wrap.scrollWidth;
+  wrap.dataset.funilRolado = "1";
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest(".funil-toggle");
+  if (!b) return;
+  const m = b.getAttribute("data-funil-mes");
+  FUNIL_MESES_ABERTOS[m] = !(FUNIL_MESES_ABERTOS[m] === true);
+  const wrap = b.closest(".funil-tabela-wrap");
+  const antes = wrap ? wrap.scrollLeft : 0;
+  const larguraAntes = wrap ? wrap.scrollWidth : 0;
+  renderResumoFunil();
+  if (!wrap) return;
+  // mantém a coluna do mês clicado no mesmo lugar da tela
+  wrap.scrollLeft = antes + (wrap.scrollWidth - larguraAntes);
+  const th = wrap.querySelector(`th[data-funil-mes-col="${m}"]`);
+  if (th) { const r = th.getBoundingClientRect(), w = wrap.getBoundingClientRect(); if (r.right > w.right || r.left < w.left) wrap.scrollLeft += r.left - w.left - 160; }
+});
 
 // ---------- Leads Aprovados - UBR (funil de simulação de crédito no site) ----------
 // Não depende dos filtros da Visão geral (mesma lógica do Resumo do funil / dos
@@ -3309,6 +3366,9 @@ document.querySelectorAll(".aba").forEach(aba => {
     // "mapa" precisa recalcular os rótulos assim que fica visível, e não só
     // quando os dados/filtros mudam (que já chama renderMapa() em renderTudo()).
     if (aba.dataset.pagina === "mapa") renderMapa();
+    if (aba.dataset.pagina === "resumo" || aba.dataset.pagina === "geral") {
+      document.querySelectorAll("#pagina-" + aba.dataset.pagina + " .funil-tabela-wrap").forEach((w) => { if (w.dataset.funilRolado !== "1") rolarFunilParaFim(w); });
+    }
   });
 });
 
